@@ -95,3 +95,18 @@ export function getRedirects(): { source: string; destination: string }[] {
     destination: `/posts/${p.slugPath}`,
   }));
 }
+
+/** 카테고리 목록 (글 수 내림차순) */
+export function getCategories(): { name: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const p of getAllPosts()) {
+    counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
+export function getPostsByCategory(category: string): Post[] {
+  return getAllPosts().filter((p) => p.category === category);
+}

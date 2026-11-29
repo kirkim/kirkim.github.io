@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getAllPosts, getPostBySlug, getPostBody } from "@/lib/posts";
@@ -5,6 +6,22 @@ import { renderMarkdown } from "@/lib/markdown";
 
 export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string[] }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
+  if (!post) return {};
+  const description = post.subtitle || `${post.category} · ${post.date}`;
+  return {
+    title: `${post.title} · KirKim`,
+    description,
+    openGraph: { title: post.title, description, type: "article" },
+  };
 }
 
 export default async function PostPage({
