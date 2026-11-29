@@ -44,6 +44,30 @@ function firstCategory(v: unknown, fallback: string): string {
   return fallback;
 }
 
+/**
+ * 구 Jekyll URL의 날짜는 front matter date(+0900)의 **UTC 날짜** 기준이다.
+ * (파일명 날짜=KST라 00~09시 글은 하루 어긋남 → 라이브 sitemap과 UTC가 165/165 일치)
+ * 파싱 실패 시 fallback(파일명 날짜) 사용.
+ */
+function utcYmd(
+  fmDate: unknown,
+  fallback: { y: string; m: string; d: string },
+): { y: string; m: string; d: string } {
+  let dt: Date | null = null;
+  if (fmDate instanceof Date && !Number.isNaN(fmDate.valueOf())) {
+    dt = fmDate;
+  } else if (typeof fmDate === "string") {
+    const parsed = new Date(fmDate);
+    if (!Number.isNaN(parsed.valueOf())) dt = parsed;
+  }
+  if (!dt) return fallback;
+  return {
+    y: String(dt.getUTCFullYear()),
+    m: String(dt.getUTCMonth() + 1).padStart(2, "0"),
+    d: String(dt.getUTCDate()).padStart(2, "0"),
+  };
+}
+
 let cache: Post[] | null = null;
 
 export function getAllPosts(): Post[] {
@@ -61,6 +85,8 @@ export function getAllPosts(): Post[] {
     const dirSegs = relDir === "." ? [] : relDir.split(path.sep);
     const category = firstCategory(data.categories, dirSegs[0] ?? "etc");
     const slug = [...dirSegs, titlePart];
+    // 표시용 날짜는 파일명(KST) 기준, 구 URL 날짜는 UTC 기준
+    const u = utcYmd(data.date, { y, m: mm, d: dd });
 
     posts.push({
       slug,
@@ -70,7 +96,7 @@ export function getAllPosts(): Post[] {
       subtitle: typeof data.subtitle === "string" ? data.subtitle : "",
       date: `${y}-${mm}-${dd}`,
       tags: toTags(data.tags),
-      oldPath: `/${category}/${y}/${mm}/${dd}/${titlePart}.html`,
+      oldPath: `/${category}/${u.y}/${u.m}/${u.d}/${titlePart}.html`,
       filePath,
     });
   }
