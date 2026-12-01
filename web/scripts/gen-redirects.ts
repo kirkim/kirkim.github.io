@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getRedirects } from "../lib/posts.ts";
+import { postSegments, toExportHref } from "../lib/post-url.ts";
 
 const OUT_DIR = path.join(process.cwd(), "out");
 const SITE_URL = (process.env.SITE_URL ?? "https://kirkim.github.io").replace(
@@ -73,10 +74,7 @@ function main() {
     }
 
     // destination(/posts/<a>/<b>/...) → 세그먼트
-    const segs = destination
-      .replace(/^\/posts\//, "")
-      .replace(/\/+$/, "")
-      .split("/");
+    const segs = postSegments(destination);
 
     // (a) 대상 export 파일 (trailingSlash:true → posts/<raw segs>/index.html)
     const targetFile = path.join(OUT_DIR, "posts", ...segs, "index.html");
@@ -86,7 +84,7 @@ function main() {
     }
 
     // (b) 세그먼트 인코딩 루트 상대 URL
-    const relPath = `/posts/${segs.map(encodeURIComponent).join("/")}/`;
+    const relPath = toExportHref(destination);
 
     // stub 파일 경로 (실제 경로 기준 중복/범위 검증)
     const stubPath = path.resolve(OUT_DIR, source.replace(/^\/+/, ""));
