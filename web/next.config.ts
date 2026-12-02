@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // next dev가 AGENTS.md(에이전트용 안내 블록)를 생성·재생성하지 않도록 끈다
+  agentRules: false,
 };
 
 export default nextConfig;
