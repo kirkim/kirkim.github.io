@@ -237,6 +237,36 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 - 빌드·렌더 시점: 이 함수는 정적 생성되는 경로에서는 프로덕션 빌드 중 실행되어 페이지 HTML에 반영된다. 브라우저는 완성된 HTML을 받는다.
 - `lang="ko"`: 검색엔진과 스크린 리더가 한국어 페이지임을 알게 한다.
 
+#### PR #1 후속 변경에서 사이트 문구를 한 파일에 모으기
+
+위 예제(`09953b8` 기준)는 `"KirKim"`, `"개발 공부 블로그"`, `"ko"`를 레이아웃 파일에 직접 적었다. 후속 커밋 [`3b1747b`](https://github.com/kirkim/kirkim.github.io/commit/3b1747b30f0306c7a1db2accf629529b0b2b7c46)은 이 값들을 `web/lib/site-config.ts`로 옮기고, 레이아웃은 그 값을 읽도록 바꿨다. 원래 Jekyll의 `_config.yml`에서 `title`과 `description`을 한 곳에 두던 방식에 맞춘 것이다. 여러 화면이 같은 이름을 쓸 때 한 파일만 고치면 된다.
+
+[`web/lib/site-config.ts` L5–L18 @ 3b1747b](https://github.com/kirkim/kirkim.github.io/blob/3b1747b30f0306c7a1db2accf629529b0b2b7c46/web/lib/site-config.ts#L5-L18) · [`web/app/layout.tsx` L16–L24 @ 3b1747b](https://github.com/kirkim/kirkim.github.io/blob/3b1747b30f0306c7a1db2accf629529b0b2b7c46/web/app/layout.tsx#L16-L24)
+
+```ts
+export const siteConfig = {        // L14
+  title: "KirKim",
+  description: "개발 공부 블로그",
+  lang: "ko",
+} as const satisfies SiteConfig;   // L18
+```
+
+```tsx
+export const metadata: Metadata = {
+  title: siteConfig.title,           // L17
+  description: siteConfig.description, // L18
+};
+...
+<html lang={siteConfig.lang}>        // L24
+```
+
+- `export interface SiteConfig { … }`: 설정 객체가 가져야 할 **모양**을 정한 규칙이다. 키는 `title`, `description`, `lang` 세 개이고 모두 문자열이다. 실행되는 값은 없고 타입 검사에만 쓰인다.
+- `as const`: TypeScript가 객체의 값을 **정확한 리터럴 타입**으로 읽게 한다. 이 표시가 없으면 `title`의 타입은 그냥 `string`이다. 있으면 `"KirKim"` 글자 그대로의 타입이 되고, 타입 검사에서 속성도 읽기 전용으로 취급한다. 실수로 `siteConfig.title = "…"`을 쓰면 빌드에서 잡힌다.
+- `satisfies SiteConfig`: "이 객체가 `SiteConfig` 규칙을 지키는지만 검사하라"는 뜻이다. `: SiteConfig`처럼 타입을 덮어쓰지 않으므로 `as const`로 얻은 정확한 값 정보가 남는다. 키를 빠뜨리거나 `titel`처럼 오타를 내면 빌드 단계에서 알려 준다.
+- 정리하면 `as const satisfies SiteConfig`는 "값은 정확하게, 모양은 규칙대로" 두는 조합이다.
+
+**출력 보존**: 이 변경은 화면 결과를 바꾸지 않는다. 커밋 diff에서 옮기기 전 값(`"KirKim"`, `"개발 공부 블로그"`, `"ko"`)과 옮긴 뒤 값이 같다. `<html>`의 `className`과 `<body>` 구조도 그대로다. Next.js는 `metadata`를 읽어 `<title>`과 `<meta name="description">`을 만들므로, 이 두 값도 이전과 같은 문자열로 출력된다. 빌드된 홈과 글 상세 HTML에서 제목, 설명, 문서 언어가 기존 값과 일치하는 것을 확인했다.
+
 ### 3-4. 글 상세 페이지: `app/posts/[...slug]/page.tsx`
 
 [`generateStaticParams` L6–L8](https://github.com/kirkim/kirkim.github.io/blob/09953b8629ba67f5eec4b0560141753d712b3b59/web/app/posts/%5B...slug%5D/page.tsx#L6-L8) · [화면 함수 L10–L19](https://github.com/kirkim/kirkim.github.io/blob/09953b8629ba67f5eec4b0560141753d712b3b59/web/app/posts/%5B...slug%5D/page.tsx#L10-L19) · [HTML 주입 L36–L38](https://github.com/kirkim/kirkim.github.io/blob/09953b8629ba67f5eec4b0560141753d712b3b59/web/app/posts/%5B...slug%5D/page.tsx#L36-L38)
