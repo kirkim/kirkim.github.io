@@ -64,7 +64,7 @@ function visit(parent: Parents) {
 /**
  * pre > code 코드 블록을 div.code-block으로 감싸고 복사 버튼을 앞에 둔다.
  * 하이라이트 결과(.hljs 클래스와 span)는 그대로 두므로 rehype-highlight 뒤에 실행한다.
- * 실제 복사와 결과 안내는 클라이언트의 PostBody가 클릭 이벤트 위임으로 처리한다.
+ * 실제 복사와 결과 안내는 클라이언트의 PostArticle이 클릭 이벤트 위임으로 처리한다.
  */
 export default function rehypeCodeCopy() {
   return (tree: Root) => {
