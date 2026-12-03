@@ -6,6 +6,7 @@ import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypeHighlight from "rehype-highlight";
 import rehypeStringify from "rehype-stringify";
+import rehypeCodeCopy from "./rehype-code-copy";
 
 /**
  * 레거시 글은 "마크다운 + 생 HTML 혼용"이라 MDX 대신
@@ -22,6 +23,7 @@ export async function renderMarkdown(raw: string): Promise<string> {
     .use(rehypeRaw)
     .use(rehypeSlug)
     .use(rehypeHighlight, { detect: true, ignoreMissing: true })
+    .use(rehypeCodeCopy)
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(raw);
   return String(file);
