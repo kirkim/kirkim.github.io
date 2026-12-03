@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "postbuild": "node --experimental-strip-types scripts/gen-redirects.ts",
     "lint": "eslint"
   },
   "dependencies": {
