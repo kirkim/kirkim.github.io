@@ -409,6 +409,47 @@ turbopack: {
 - 이 PR의 글 페이지는 **서버 컴포넌트**다. 화면을 만드는 코드가 브라우저로 내려가지 않는다.
 - 단, `next/link`는 클라이언트에서 동작하므로 약간의 JavaScript가 브라우저로 간다.
 
+### 5-1. useEffect는 언제 쓰고 언제 쓰지 않나
+
+이 절에서 "빌드 때 HTML이 만들어진다"는 설명은 **PR #3의 정적 배포(`out/`) 기준**이다. PR #1에서도 `generateStaticParams`로 글 페이지를 빌드 때 만들지만, 정적 export 설정은 PR #3에서 추가된다.
+
+이 PR의 글 페이지는 빌드 때 HTML이 만들어지는 서버 컴포넌트다. 그래서 "화면이 그려진 뒤에 실행되는 코드"인 `useEffect`가 필요한 자리가 거의 없다. 프로젝트는 `useEffect`를 외부 시스템과 동기화할 때만 쓴다. 예를 들어 브라우저 API 구독, 타이머, 외부 위젯 연결이 여기에 해당한다. effect는 브라우저에서만 실행되고, 정리(cleanup) 함수로 해제한다.
+
+렌더 중 계산은 effect로 하지 않는다. props나 state에서 파생되는 값은 렌더 중에 바로 계산한다. effect로 state에 복사하면 한 번 더 그리는 낭비와 어긋남이 생긴다.
+
+이벤트 핸들러에서 할 일을 effect로 우회하지 않는다. 클릭이나 입력 같은 사용자 동작에 대한 반응은 핸들러에 두어야 원인이 분명해진다.
+
+빌드 시 실행되는 서버 컴포넌트와 `generateStaticParams`는 빌드 머신에서 돈다. 이 환경에는 브라우저가 없으므로 `useEffect`는 실행되지 않는다. 빌드에 필요한 데이터는 서버 쪽 `async` 함수에서 가져온다(§3-4의 `await renderMarkdown(...)`이 그 예다).
+
+정적 export(PR #3 이후 `out/`)는 GitHub Pages처럼 Node 서버가 없는 곳에 올린다. Server Action은 요청을 받을 서버가 있어야 하므로 이 구성에서는 동작하지 않는다.
+
+#### 규칙을 코드로 강제하는 ESLint 설정
+
+이 정책은 사람의 기억에만 맡기지 않고 ESLint 규칙 `project/no-use-effect`로 막는다. 후속 커밋 [`4d03d39`](https://github.com/kirkim/kirkim.github.io/commit/4d03d39241b5e4d8356a2e2f63b44b27a4fbd360)에서 `web/eslint.config.mjs`에 이 규칙을 `error`로 등록하고, 규칙 본체는 `web/eslint-rules/no-use-effect.mjs`에 있다.
+
+규칙이 잡는 범위는 좁다.
+
+- React에서 가져온 **import/require 바인딩**과 그 **정적 속성**(예: `useEffect` 이름으로 가져온 것, `React.useEffect`)만 본다.
+- React 모듈을 가리키는 변수에서 직접 구조 분해한 `useEffect`(`const { useEffect } = React;`)도 본다.
+- `react`에서 명시적으로 다시 내보낸 `useEffect`(`export { useEffect } from "react";`)도 본다.
+- 다른 객체의 `useEffect` 속성이나, 같은 이름으로 **직접 정의한 로컬 함수**에는 적용하지 않는다.
+- 동적 속성 접근(`React[name]()`)과 임의 재할당은 추적하지 않는다.
+
+외부 시스템 동기화처럼 effect가 정말 필요할 때는 한 줄 예외를 쓴다.
+
+```tsx
+// eslint-disable-next-line project/no-use-effect -- 외부 시스템 동기화 사유
+useEffect(() => { /* 외부 구독 */ }, []);
+```
+
+- ESLint는 예외 주석에 `-- 사유`가 있는지도, 그 사유가 타당한지도 **강제하지 않는다.** 사유는 사람이 읽는 기록일 뿐이므로, 리뷰어가 그 줄이 정말 외부 시스템 동기화인지 확인해야 한다.
+- 예외는 **바로 다음 한 줄**에만 적용된다. 그 줄 뒤에 있는 다른 `useEffect` 호출은 여전히 규칙에 걸린다.
+
+**확인 방법**
+
+- `npm run lint`를 실행한다. 규칙을 어긴 `useEffect` 호출이 있으면 `project/no-use-effect` 오류가 출력된다.
+- 예외 주석을 붙인 줄은 통과하고, 그 바로 뒤의 두 번째 호출은 오류로 잡히는지 확인한다. 이 한 줄 범위가 맞는지 보는 가장 간단한 방법이다.
+
 ---
 
 ## 6. 코드 따라 읽는 순서
