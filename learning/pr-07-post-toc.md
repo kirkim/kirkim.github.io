@@ -2,174 +2,83 @@
 
 - PR: https://github.com/kirkim/kirkim.github.io/pull/7 · base `feat/next-migration` ← head `feat/post-toc`
 - 커밋: [`ae1ef79`](https://github.com/kirkim/kirkim.github.io/commit/ae1ef791d69c4407af5480d73e76cc56f690b0ff) `[feat] 글 상세에 정적 목차를 추가`
-- 한 줄 요약: 글 상세 페이지 제목 아래에 본문 heading(h2~h6)으로 만든 목차를 보여준다. 목차 링크를 누르면 해당 제목으로 스크롤된다.
+- 한 줄 요약: 글 제목 아래에 본문 h2~h6으로 만든 목차를 보여주고, 누르면 그 제목으로 이동한다.
 
-## 0. 먼저 알아둘 개념
+## 1. 이 PR이 필요한 이유
 
-### 0-1. heading의 `id`와 프래그먼트(`#`)
+긴 글에서 원하는 절을 찾으려면 스크롤을 여러 번 해야 한다. 목차가 있으면 절 단위로 바로 갈 수 있다. 이때 목차 링크는 본문 제목과 **같은 `id`**를 가리켜야 한다. 어긋나면 링크를 눌러도 아무 데도 가지 않는다. 이 불변조건이 이 PR의 핵심이다.
 
-HTML의 `<h2 id="설치">`처럼 요소에 `id`가 있으면, 주소 끝에 `#설치`를 붙여 그 요소로 **같은 페이지 안에서 이동**할 수 있다. 이 `#` 뒤의 부분을 **프래그먼트**(fragment)라고 부른다. 브라우저는 서버에 다시 요청하지 않고 스크롤만 한다.
+## 2. 구조 결정
 
-- 목차 링크 `<a href="#설치">`는 페이지를 떠나지 않고 같은 페이지의 `id="설치"` 요소로 이동한다.
-- 같은 `id`가 여러 번 나오면 브라우저는 **문서 순서상 처음** 요소로 이동한다. 이 PR이 중복 `id`를 따로 거르는 이유다.
-- iOS의 `scrollToRow(at:)`처럼 목적지를 식별자로 지정하는 것과 비슷하지만, 식별자가 HTML 속성이고 주소 자체에 들어간다.
+목차는 **빌드 때 본문과 같은 파이프라인에서** 모은다. 목차 컴포넌트 자체는 클라이언트 JavaScript가 필요 없다. 해시 링크만 쓰기 때문이다.
 
-### 0-2. rehype-slug: heading에 `id`를 붙이는 플러그인
+**관례 평가.** Next/React 관례에 맞는 편이다. 데이터 가공(마크다운 → HTML과 목차, `lib/markdown.ts`)과 표시(`PostToc`)를 나눴고, 표시는 서버 컴포넌트로 둔다. PR #3과 결합한 정적 export에서는 목차 렌더링이 빌드 때 끝나고, 브라우저는 생성된 HTML의 해시 링크를 따라 이동한다.
 
-Markdown의 `## 설치` 같은 heading은 기본적으로 `id`가 없다. `rehype-slug`는 HAST 트리에서 `h1`~`h6`을 찾아 글자로부터 slug(URL에 쓸 수 있는 식별자)를 만들어 `id`를 붙인다. 한글 제목은 한글 그대로 slug가 되는 경우가 많다.
+| 파일 | 역할 |
+|---|---|
+| `web/lib/markdown.ts` | `rehypeCollectToc`를 `rehypeSlug` 뒤에 추가. 트리를 읽기만 하고 `{ html, toc }`를 함께 돌려준다 ([L42–L60](https://github.com/kirkim/kirkim.github.io/blob/ae1ef791d69c4407af5480d73e76cc56f690b0ff/web/lib/markdown.ts#L42-L60), [L90–L96](https://github.com/kirkim/kirkim.github.io/blob/ae1ef791d69c4407af5480d73e76cc56f690b0ff/web/lib/markdown.ts#L90-L96)) |
+| `web/app/posts/[...slug]/page.tsx` | `<PostToc>`을 제목 아래·본문 위에 둔다 ([L53](https://github.com/kirkim/kirkim.github.io/blob/ae1ef791d69c4407af5480d73e76cc56f690b0ff/web/app/posts/%5B...slug%5D/page.tsx#L53)) |
+| `web/app/posts/[...slug]/post-toc.tsx` | 평평한 목록을 중첩 목록으로 바꿔 `nav`로 그리는 컴포넌트. `"use client"`가 없다 |
 
-HAST는 HTML 구조를 나타내는 트리다. 플러그인은 문자열이 아니라 이 트리의 노드(`{ type: "element", tagName: "h2", properties: { id } }`)를 고친다.
+**중첩 만들기.** 목록은 본문에 등장한 순서대로 들어오고, 각 항목은 앞에서 가장 가까운 더 얕은 제목의 자식이 된다 ([`buildTree` L12–L24](https://github.com/kirkim/kirkim.github.io/blob/ae1ef791d69c4407af5480d73e76cc56f690b0ff/web/app/posts/%5B...slug%5D/post-toc.tsx#L12-L24)). 단계가 건너뛰어도 된다. 예를 들어 `h2` 다음 바로 `h4`가 와도 `h4`는 `h2`의 자식이 된다. 그래서 단계가 빠진 글도 깨지지 않는다.
 
-### 0-3. 같은 HTML 파이프라인에서 목차를 모으기
+**구조 선택 하나.** `renderMarkdownWithToc`는 호출할 때마다 새 `toc` 배열을 만들어 `renderHtml`에 넘긴다. HTML만 필요한 기존 `renderMarkdown` 호출에서는 목차 수집 과정이 생략된다. 그래서 글 사이에 값이 섞이지 않는다. 대안은 unified의 `file.data`(vfile)에 담는 방식이다. 이 PR 기록에는 배열 방식을 고른 이유가 없다.
 
-이 PR에서 가장 중요한 설계는 **목차의 id와 본문의 id가 같은 파이프라인에서 나온다**는 점이다. 목차를 따로 `slug` 함수로 계산하면, 본문과 조금이라도 다를 때 링크가 깨진다. 그래서 목차는 **rehype-slug가 끝난 트리에서 읽기만** 한다.
+## 3. 버린 선택지
 
-```ts
-// web/lib/markdown.ts:76-79 (발췌)
-.use(rehypeRaw)
-.use(rehypeSlug)
-.use(rehypeCollectToc(toc))   // rehype-slug 뒤에서 id와 글자를 읽음
-.use(rehypeHighlight, { detect: true, ignoreMissing: true })
-```
+기존 코드와 작업 기록에서 확인할 수 있는 구현 방식의 대안이다.
 
-- `rehypeCollectToc`는 트리를 바꾸지 않는다. 읽어서 배열에 담기만 한다. 그래서 HTML 결과는 목차를 모으지 않을 때와 같다.
-- 본문 HTML과 목차를 같은 `renderHtml` 함수(L71-L82)에서 만든다. 두 결과가 같은 규칙을 따르도록 하기 위해서다.
+- **브라우저에서 DOM 훑기** (`"use client"` + `useEffect` + `querySelectorAll`): 클라이언트 코드가 추가되고 빌드 때 알 수 있는 정보를 브라우저에서 다시 찾게 된다.
+- **목차 전용 slug 함수**: 본문 `id` 규칙과 한 글자라도 다르면 링크가 빈 곳을 가리킨다. 현재 코드는 본문 파이프라인의 `id`를 직접 읽으므로 이 어긋남이 구조상 생기지 않는다.
 
-### 0-4. `encodeURIComponent`: 주소에 쓸 문자열 만들기
+## 4. 처음 나온 문법과 API
 
-URL에는 공백, 한글, `#`, `?` 같은 문자가 그대로 들어갈 수 없다. `encodeURIComponent("설치 방법")`은 `%EC%84%A4%EC%B9%98%20%EB%B0%A9%EB%B2%95`처럼 바꾼다. 목차의 `href`를 `#${encodeURIComponent(id)}`로 만들면, id에 공백이나 특수문자가 섞여도 주소 형태가 깨지지 않는다([`post-toc.tsx` L38](https://github.com/kirkim/kirkim.github.io/blob/ae1ef791d69c4407af5480d73e76cc56f690b0ff/web/app/posts/%5B...slug%5D/post-toc.tsx#L38)).
+이전 학습 문서에서 설명한 문법(`?.`, `??`, `key`, `Set`, `encodeURIComponent`, 정규식 `test`, 서버 컴포넌트)은 여기서 다시 설명하지 않는다. 처음 나온 것만 아래에 짧게 적는다.
 
-- 이 값은 프래그먼트 하나를 통째로 다루므로 `encodeURIComponent` 하나로 충분하다. 경로처럼 `/`를 구분자로 나눠 인코딩하는 방식과는 다르다.
+<details>
+<summary>펼쳐서 보기: 처음 나온 API</summary>
 
-### 0-5. 중첩 목록과 제목 단계
+- **`aria-label` / `aria-hidden`**: `<nav aria-label="목차">`는 목차 영역에 이름을 붙인다. `aria-hidden="true"`인 "목차" 글자는 스크린 리더가 건너뛴다. 화면에는 보인다.
+- **`RegExp.exec`와 캡처 그룹**: `/^h([2-6])$/.exec("h3")`은 `["h3", "3"]`을 돌려준다. `level[1]`이 깊이 숫자다. 이전 문서의 `test`는 맞는지만 보고, 이 PR은 숫자를 꺼내 쓴다.
+- **플러그인 팩토리**: `rehypeCollectToc(toc)`는 설정을 받아 플러그인을 돌려주는 함수다. 반환된 플러그인이 실행되면 HAST 트리를 읽는 변환 함수를 돌려준다. 이전 문서의 `.use(플러그인, 옵션)` 설명과 같은 구조를 설정이 있는 경우로 쓴 것이다.
 
-heading은 `h2`, `h3`, `h4`처럼 단계가 있다. 목차를 보기 좋게 하려면 `h3`을 바로 위 `h2`의 자식으로 들여 써야 한다. 평평한 배열을 트리로 바꾸는 작업이 필요하다. 글마다 단계가 빠질 수 있다(예: `h2` 다음 바로 `h4`). 이 경우에도 가장 가까운 더 얕은 heading의 자식이 되게 한다.
+</details>
 
-## 1. 무엇이 바뀌었나 (파일 지도)
+## 5. 의심할 지점
 
-- [`web/lib/markdown.ts`](https://github.com/kirkim/kirkim.github.io/blob/ae1ef791d69c4407af5480d73e76cc56f690b0ff/web/lib/markdown.ts) — `TocItem` 타입(L11), `rehypeCollectToc`(L42-L60), `renderHtml`(L71-L82), `renderMarkdownWithToc`(L90-L96) 추가. 기존 `renderMarkdown`은 `renderHtml`을 거쳐 같은 HTML을 돌려준다
-- [`web/app/posts/[...slug]/post-toc.tsx`](https://github.com/kirkim/kirkim.github.io/blob/ae1ef791d69c4407af5480d73e76cc56f690b0ff/web/app/posts/%5B...slug%5D/post-toc.tsx) — 서버 컴포넌트 `PostToc`. 평평한 목록을 `buildTree`(L12-L24)로 중첩 목록으로 바꾸고 `nav`로 그린다 (새 파일)
-- [`web/app/posts/[...slug]/page.tsx`](https://github.com/kirkim/kirkim.github.io/blob/ae1ef791d69c4407af5480d73e76cc56f690b0ff/web/app/posts/%5B...slug%5D/page.tsx) — `renderMarkdownWithToc`를 쓰고(L37), 제목 아래에 `PostToc`을 둔다(L53)
+1. **순서** — [`markdown.ts` L77–L78](https://github.com/kirkim/kirkim.github.io/blob/ae1ef791d69c4407af5480d73e76cc56f690b0ff/web/lib/markdown.ts#L77-L78): `rehypeCollectToc`가 `rehypeSlug` 뒤에 있어야 한다. 앞으로 옮기면 `id`가 없어 목차가 빈다.
+2. **중복 `id`** — [`markdown.ts` L46–L50](https://github.com/kirkim/kirkim.github.io/blob/ae1ef791d69c4407af5480d73e76cc56f690b0ff/web/lib/markdown.ts#L46-L50): 앞선 요소가 같은 `id`를 가지면 뒤의 제목은 목차에서 빠진다. 브라우저도 첫 요소로 이동하므로 링크와 일치한다. 같은 제목이 두 번 나오는 실제 글에서 rehype-slug가 접미사를 붙이는지 확인한다.
 
-## 2. 핵심 코드 읽기
+## 6. 규칙 후보
 
-### 2-1. 목차 수집: 읽기만 하는 rehype 플러그인
+- **테스트 후보 (목차-본문 `id` 불변조건)**: `renderMarkdownWithToc` 결과의 `html`을 실제 HTML로 파싱한 뒤, (a) 각 `toc[i].id`에 대해 문서에서 그 `id`를 처음 가진 요소가 `h2`~`h6`이고 공백을 정리한 텍스트가 `toc[i].text`와 같은지 확인한다. (b) `toc`의 `id`가 중복되지 않는지 확인한다. (c) 앞선 요소와 `id`가 겹치지 않고 글자가 있는 `h2`~`h6`이 하나 이상인 입력에서 `toc`가 비지 않는지 확인한다. 원문에 `id`가 없는 Markdown 제목을 테스트 입력으로 사용하면 잘못된 플러그인 순서를 (c)로 잡을 수 있다.
+- 에이전트 지시나 ESLint 규칙 후보는 없음.
 
-```ts
-// web/lib/markdown.ts:42-60 (발췌)
-function rehypeCollectToc(toc?: TocItem[]) {
-  return () => {
-    if (!toc) return;                    // toc가 없으면 순회 자체를 건너뜀
-    return (tree: HastNode) => {
-      const seen = new Set<string>();
-      const walk = (node: HastNode) => {
-        const id = node.properties?.id;
-        if (typeof id === "string" && id && !seen.has(id)) {
-          seen.add(id);
-          const level = TOC_HEADING.exec(node.tagName ?? "");
-          const text = level ? textOf(node).replace(/\s+/g, " ").trim() : "";
-          if (level && text) toc.push({ depth: Number(level[1]), id, text });
-        }
-        node.children?.forEach(walk);
-      };
-      walk(tree);
-    };
-  };
-}
-```
+## 7. 내가 결정할 것
 
-- `TOC_HEADING = /^h([2-6])$/`(L27)은 `h2`~`h6`만 통과시킨다. `h1`은 글 제목이므로 목차에서 뺀다.
-- `seen` 집합(L46)은 **문서 순서상 처음 나온 `id`만** 기록한다(L49-L50). 앞 요소(예: `div`)가 같은 `id`를 이미 가졌다면, 뒤의 heading은 해시 이동 대상이 되지 못하므로 목차에서도 뺀다. HTML은 바꾸지 않는다.
-- `node.children?.forEach(walk)`(L55)는 재귀로 트리 전체를 돈다. `?.`는 `children`이 없을 때 오류 없이 넘어가는 옵셔널 체이닝이다.
-- 글자는 `textOf`(L29)로 자식 텍스트를 모두 이어 붙이고, 공백을 한 칸으로 줄인다. 글자가 비어 있으면 목록에 넣지 않는다(L53).
+1. **목차 깊이**: 지금은 h2~h6 전부다. h2·h3만 보이면 짧아지지만 h4 이하 절로는 바로 갈 수 없다.
+2. **목차 접기**: 지금은 항상 펼쳐진 박스다. 접으면 긴 목차가 본문 첫 화면을 덜 가리지만 한눈에 보기 어렵다.
+3. **`buildTree` 위치 (선택 사항)**: 지금은 `post-toc.tsx` 안에 있다. 이 함수는 목차 컴포넌트 전용이라 여기 두면 응집도가 유지된다. 순수 함수이므로 현 위치에서도 테스트할 수 있다. `lib/`로 옮기면 테스트 경로가 더 분명해지지만, 파일이 하나 늘고 표시 전용 로직이 흩어진다. 어느 쪽이든 동작은 같다.
 
-```ts
-// 일반 예시: 글자가 없는 heading은 링크할 수 없어 생략된다
-// <h2 id="a"></h2>      → 목차에 없음
-// <h2 id="b">설치</h2>  → { depth: 2, id: "b", text: "설치" }
-```
+## 검증
 
-### 2-2. 중첩 목록 만들기: 스택
+- 이전 검증(작업자·검수 기록): 이 PR 브랜치에서 lint, TS 타입 검사, build가 통과했다. PR #3 설정과 PR #6 브랜치를 결합한 정적 export에서 165개 글 중 161개에 목차가 나왔고, 링크 1,638개가 모두 본문 제목을 가리켰다. JavaScript를 끈 Chrome에서 목차 링크 이동을 확인했다. 목차가 없던 4개 글의 원인은 기록에 없다.
+- 이번 재작성에서는 위 검증을 **다시 실행하지 않았다**. 코드 근거는 커밋 `ae1ef79`의 파일로 확인했다.
 
-```ts
-// web/app/posts/[...slug]/post-toc.tsx:15-22 (발췌)
-for (const item of items) {
-  const node: TocNode = { ...item, children: [] };
-  while (stack.length && stack[stack.length - 1].depth >= node.depth) {
-    stack.pop();                          // 같거나 더 깊은 것은 닫는다
-  }
-  (stack.length ? stack[stack.length - 1].children : root).push(node);
-  stack.push(node);
-}
-```
+<details>
+<summary>재현 명령 (접어 둠)</summary>
 
-- 스택의 맨 위는 "지금 열려 있는 가장 가까운 상위 제목"이다. 새 항목의 단계가 그보다 얕거나 같으면 스택에서 꺼낸다(L17-L19).
-- 남은 스택 맨 위가 새 항목의 부모다. 스택이 비었으면 최상위에 넣는다.
-- 예: `h2 A`, `h3 A-1`, `h4 A-1-a`, `h2 B`를 순서대로 넣으면 `A`의 자식은 `A-1`, `A-1`의 자식은 `A-1-a`, `B`는 최상위가 된다.
-
-### 2-3. 서버 컴포넌트로 그리기
-
-```tsx
-// post-toc.tsx:54-68 (발췌)
-export function PostToc({ items }: { items: TocItem[] }) {
-  if (!items.length) return null;         // 제목이 없으면 목차 자체를 생략
-  return (
-    <nav aria-label="목차">
-      …
-      <TocList nodes={buildTree(items)} />
-    </nav>
-  );
-}
-```
-
-- `"use client"`가 없다. 목차는 정적 링크뿐이라 브라우저로 보낼 클라이언트 코드가 없다. 해시 이동은 브라우저 기본 동작이다.
-- `items`가 비어 있으면 `null`을 돌려준다. 제목이 없는 글에 빈 목차 박스가 뜨지 않는다.
-- `aria-label="목차"`는 `nav` 영역의 이름을 스크린 리더에 알린다.
-
-### 2-4. 서버 페이지에서 연결
-
-```tsx
-// page.tsx:37, 53-56 (발췌)
-const { html, toc } = await renderMarkdownWithToc(getPostBody(post));
-…
-<PostToc items={toc} />
-<div className="post-content" dangerouslySetInnerHTML={{ __html: html }} />
-```
-
-- 한 번의 렌더링으로 HTML과 목차를 같이 얻는다. 글을 두 번 파싱하지 않는다.
-- 목차가 본문 `div`보다 먼저 나온다. 제목 아래, 본문 위다.
-
-## 3. 검증
-
-- 이 PR 브랜치에서 전체 `npm run lint`가 통과했다.
-- 이 PR 브랜치에서 `npm run build`가 통과했다.
-- PR #3의 배포 설정과 코드 복사 브랜치를 임시로 합쳐 정적 export를 실행했다. 글 165개 중 161개에서 목차가 나타났으며 링크 1,638개가 모두 실제 본문 제목을 가리켰다.
-- Chrome에서 JavaScript를 비활성화한 상태에서도 목차 링크가 해당 제목으로 이동했다.
-
-### 재현 방법
+이 PR 단독 브랜치에는 정적 export 설정(PR #3)이 없으므로, 아래는 **PR #3 설정과 PR #6을 함께 적용한 임시 결합 브랜치**에서 실행한다.
 
 ```bash
 cd web
 npm ci --legacy-peer-deps
 npm run lint
-npm run build
+npx tsc --noEmit
+npm run build            # next.config.ts에 output: "export"가 있어야 web/out 생성
 ```
 
-- 빌드 결과에서 목차 링크의 `href`(`#` + 인코딩된 id)와 본문 heading의 `id`가 같은 값인지 본다.
-- 브라우저에서 목차 링크를 눌러 해당 제목으로 스크롤되는지 본다. 한글 제목이 있는 글을 고른다.
-- 제목이 하나도 없는 글에서 목차 박스가 없는지 본다.
-- 같은 제목이 두 번 나오는 글에서 목차에 중복 항목이 없는지 본다.
+- `web/out`의 글 HTML에서 목차 링크 `href="#…"`의 해시를 디코딩한 값이 본문 제목 `id="…"`와 같은지 본다.
+- JavaScript를 끈 브라우저에서 목차 링크를 눌러 해당 제목으로 이동하는지 본다.
 
-## 4. 리뷰할 때 의심할 지점
-
-- **id 일치**: 목차 `href`는 `encodeURIComponent(id)`, 본문 `id`는 rehype-slug 결과다. 한글과 특수문자 제목에서 둘이 같은 대상을 가리키는지 본다.
-- **순서**: `rehypeCollectToc`가 `rehypeSlug` 뒤에 있어야 한다(`markdown.ts` L77-L78). 앞에 있으면 `id`가 없어 목차가 비게 된다.
-- **중복 id**: 같은 `id`가 앞 요소에 있으면 뒤 heading은 목차에서 빠진다. 의도된 동작인지 실제 글로 확인한다.
-- **단계 점프**: `h2` 다음 `h4`가 와도 `h2`의 자식이 되는지 본다.
-- **`h1` 제외**: 글 제목 `h1`을 목차에서 뺀 것이 맞는지 본다.
-- **기존 호출자**: `renderMarkdown`은 목차 없이 같은 HTML을 돌려준다. 다른 호출자가 있다면 결과가 같은지 본다.
-
-## 5. 남은 문제와 다음 작업
-
-- 목차 펼침·접힘, 현재 위치 강조는 이 PR 범위 밖이다.
-- 정적 산출물은 PR #3의 `output: "export"` 설정을 함께 적용했을 때 `web/out`에 생성된다.
+</details>
