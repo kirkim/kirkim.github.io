@@ -6,6 +6,16 @@ import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypeHighlight from "rehype-highlight";
 import rehypeStringify from "rehype-stringify";
+import rehypeCodeCopy from "./rehype-code-copy.ts";
+import { getRedirects } from "./posts.ts";
+import { createLegacyLinkResolver, rehypeLegacyLinks } from "./legacy-links.ts";
+
+// 구 URL → 새 경로 resolver는 글 목록이 바뀌지 않는 빌드 동안 한 번만 만든다
+let legacyResolver: ReturnType<typeof createLegacyLinkResolver> | null = null;
+function getLegacyResolver() {
+  legacyResolver ??= createLegacyLinkResolver(getRedirects());
+  return legacyResolver;
+}
 
 /** 글 목차 한 줄. id는 본문 heading의 실제 id와 같다. */
 export interface TocItem {
@@ -66,6 +76,9 @@ function rehypeCollectToc(toc?: TocItem[]) {
  * - remark-gfm: 표/취소선/자동링크
  * - rehype-slug: heading id 부여(원문에 id가 있으면 보존)
  * - rehype-highlight: 코드블록 하이라이트(.hljs 클래스)
+ * - rehypeLegacyLinks: 본문 속 구 Jekyll 글 URL을 새 글 경로로 직접 연결
+ *   (rehype-raw 뒤라 Markdown 링크와 생 HTML <a>를 함께 처리)
+ * - rehypeCodeCopy: 코드블록에 복사 버튼 부착
  * toc 배열을 넘기면 rehype-slug 뒤에서 목차를 모은다. 수집은 트리를 읽기만 한다.
  */
 async function renderHtml(raw: string, toc?: TocItem[]): Promise<string> {
@@ -74,9 +87,11 @@ async function renderHtml(raw: string, toc?: TocItem[]): Promise<string> {
     .use(remarkGfm)
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeRaw)
+    .use(rehypeLegacyLinks, { resolve: getLegacyResolver() })
     .use(rehypeSlug)
     .use(rehypeCollectToc(toc))
     .use(rehypeHighlight, { detect: true, ignoreMissing: true })
+    .use(rehypeCodeCopy)
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(raw);
   return String(file);
