@@ -1,28 +1,64 @@
 @import "tailwindcss";
 
+/*
+ * ---- 디자인 토큰 (저널형 아카이브) ----
+ * 원시 값은 여기 :root 변수에만 둔다. 화면 코드는 아래 @theme가 만든 의미 기반
+ * 유틸리티(bg-background, bg-surface, text-foreground, text-muted, border-line,
+ * text-accent, bg-accent-soft)만 쓴다. 다크 모드는 OS 설정(prefers-color-scheme)을
+ * 따르므로 색을 바꿀 때는 이 블록의 두 곳만 고치면 모든 화면에 반영된다.
+ *
+ * 토큰을 따르지 않는 예외(의도적):
+ * - 코드 블록(.post-content pre, 복사 버튼, .hljs): 라이트/다크와 무관하게 항상
+ *   어두운 고정 syntax 팔레트를 쓴다. 하이라이트 색이 바탕에 맞춰 설계돼 있기 때문.
+ * - 이관한 글 본문 HTML의 인라인 style(예: <h2 style="color:...">): 원문 보존 대상이라
+ *   토큰으로 덮어쓰지 않는다. 다크 모드 대비 문제는 글 상세 PR에서 다룬다.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light dark;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #faf9f5; /* 따뜻한 중성 바탕 */
+  --surface: #f1f0e9; /* 사이드·패널 */
+  --foreground: #243028; /* 본문 글자 */
+  --muted: #5f695e; /* 보조 글자 (바탕 대비 4.5:1 이상) */
+  --line: #deded5; /* 구분선 */
+  --accent: #42694f; /* 그린 포인트 (링크·강조) */
+  --accent-soft: color-mix(in srgb, var(--accent) 11%, var(--surface));
+
+  /* 한글은 Geist에 글리프가 없으므로 OS 한글 폰트로 자연스럽게 넘어간다. */
+  --font-body: var(--font-geist-sans), "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", system-ui, sans-serif;
+  --font-code: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    Consolas, "D2Coding", monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #191b1b;
+    --surface: #222524;
+    --foreground: #e6e9df;
+    --muted: #aab3a9;
+    --line: #353b36;
+    --accent: #a1c7a7;
+    --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
   }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
 }
 
 /* ---- 레거시 글 본문(dangerouslySetInnerHTML)용 기본 타이포그래피 ---- */
@@ -54,7 +90,7 @@ body {
   margin: 1em 0;
 }
 .post-content a {
-  color: #2f6fed;
+  color: var(--accent);
   text-decoration: underline;
 }
 .post-content ul,
@@ -106,7 +142,7 @@ body {
   padding: 0.15em 0.4em;
   border-radius: 4px;
   font-size: 0.9em;
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-code);
 }
 /* 코드 블록 */
 .post-content pre {
@@ -120,7 +156,7 @@ body {
   line-height: 1.6;
 }
 .post-content pre code {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-code);
 }
 
 /* ---- 코드 블록 복사 버튼 (lib/rehype-code-copy.ts가 div.code-block으로 감쌈) ---- */

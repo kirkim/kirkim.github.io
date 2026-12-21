@@ -13,13 +13,14 @@ export function Pagination({
 
   const hasPrev = page > 1;
   const hasNext = page < totalPages;
-  const linkClass = "text-zinc-700 hover:underline dark:text-zinc-300";
-  const disabledClass = "text-zinc-300 dark:text-zinc-700";
+  const linkClass =
+    "rounded-md px-3 py-2 font-medium text-accent hover:bg-accent-soft";
+  const disabledClass = "px-3 py-2 text-muted opacity-40";
 
   return (
     <nav
       aria-label="글 목록 페이지"
-      className="mt-10 flex items-center justify-between text-sm"
+      className="mt-8 flex items-center justify-between border-t border-line pt-4 text-sm"
     >
       {hasPrev ? (
         <Link href={pageHref(page - 1)} rel="prev" className={linkClass}>
@@ -31,7 +32,7 @@ export function Pagination({
         </span>
       )}
 
-      <p className="text-zinc-500">
+      <p className="text-muted tabular-nums">
         <span className="sr-only">현재 </span>
         {page} / {totalPages}
         <span className="sr-only"> 페이지</span>

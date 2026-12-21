@@ -9,10 +9,25 @@ export interface SiteConfig {
   description: string;
   /** `<html lang>`에 들어가는 문서 언어 (BCP 47) */
   lang: string;
+  /** 홈 1페이지 상단 소개 문구. 화면 코드를 건드리지 않고 문안만 고칠 수 있게 모아 둔다. */
+  home: {
+    /** 제목 위 작은 라벨 */
+    eyebrow: string;
+    /** 큰 제목. 첫 줄은 기본색, 둘째 줄은 강조색으로 표시한다. */
+    headline: readonly [string, string];
+    /** 제목 아래 한두 문장 소개 */
+    intro: string;
+  };
 }
 
 export const siteConfig = {
   title: "KirKim",
   description: "개발 공부 블로그",
   lang: "ko",
+  home: {
+    eyebrow: "DEV NOTES",
+    headline: ["기록하고, 이해하고,", "다시 찾아보는."],
+    intro:
+      "C와 42서울 과제부터 JavaScript, iOS·Swift까지 공부하며 남긴 기술 기록입니다.",
+  },
 } as const satisfies SiteConfig;
