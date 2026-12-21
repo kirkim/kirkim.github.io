@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getAllPosts, getPostBySlug, getPostBody } from "@/lib/posts";
-import { renderMarkdown } from "@/lib/markdown";
+import { renderMarkdownWithToc } from "@/lib/markdown";
+import { PostToc } from "./post-toc";
 
 export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
@@ -34,7 +35,7 @@ export default async function PostPage({
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
-  const html = await renderMarkdown(getPostBody(post));
+  const { html, toc } = await renderMarkdownWithToc(getPostBody(post));
 
   return (
     <PostArticle className="mx-auto w-full max-w-3xl px-5 py-12">
@@ -50,6 +51,7 @@ export default async function PostPage({
           <p className="mt-2 text-zinc-500">{post.subtitle}</p>
         ) : null}
       </header>
+      <PostToc items={toc} />
       <div
         className="post-content"
         dangerouslySetInnerHTML={{ __html: html }}
