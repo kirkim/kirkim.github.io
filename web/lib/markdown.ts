@@ -6,6 +6,7 @@ import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypeHighlight from "rehype-highlight";
 import rehypeStringify from "rehype-stringify";
+import rehypeCodeCopy from "./rehype-code-copy.ts";
 import { getRedirects } from "./posts.ts";
 import { createLegacyLinkResolver, rehypeLegacyLinks } from "./legacy-links.ts";
 
@@ -34,6 +35,7 @@ export async function renderMarkdown(raw: string): Promise<string> {
     .use(rehypeLegacyLinks, { resolve: getLegacyResolver() })
     .use(rehypeSlug)
     .use(rehypeHighlight, { detect: true, ignoreMissing: true })
+    .use(rehypeCodeCopy)
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(raw);
   return String(file);

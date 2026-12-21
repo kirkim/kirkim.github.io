@@ -1,3 +1,4 @@
+import { PostArticle } from "./post-article";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -36,7 +37,7 @@ export default async function PostPage({
   const html = await renderMarkdown(getPostBody(post));
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-5 py-12">
+    <PostArticle className="mx-auto w-full max-w-3xl px-5 py-12">
       <Link href="/" className="text-sm text-zinc-500 hover:underline">
         ← 목록으로
       </Link>
@@ -53,6 +54,6 @@ export default async function PostPage({
         className="post-content"
         dangerouslySetInnerHTML={{ __html: html }}
       />
-    </article>
+    </PostArticle>
   );
 }
