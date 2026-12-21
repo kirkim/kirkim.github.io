@@ -3,7 +3,7 @@ name: Next.js → GitHub Pages
 # 현재 GitHub Pages는 legacy 모드(Deploy from branch: master = Jekyll 라이브).
 # 이 워크플로는 web/ Next 앱을 빌드하고 Pages artifact를 업로드(검증)까지 항상 수행하지만,
 # 실제 배포(deploy)는 master 브랜치 + 변수 ENABLE_PAGES_DEPLOY=true일 때만 수행한다.
-# 그 전까지는 라이브 Jekyll과 공존. 전환 절차는 web/DEPLOY.md 참고.
+# 그 전까지는 라이브 Jekyll과 공존. 전환 절차는 web/doc/DEPLOY.md 참고.
 
 on:
   push:
