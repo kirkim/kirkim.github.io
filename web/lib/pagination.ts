@@ -24,6 +24,41 @@ export function pageHref(page: number, basePath = "/"): string {
   return `${base}/page/${page}`;
 }
 
+/** 페이지 번호를 한 번에 보여줄 묶음 크기. 1~10, 11~20 … 단위로 끊는다. */
+export const PAGE_GROUP_SIZE = 10;
+
+export type PageGroup = {
+  /** 이 묶음의 첫·마지막 페이지 번호(포함). 마지막 묶음은 남은 만큼만. */
+  start: number;
+  end: number;
+  /** 이전 묶음의 첫 페이지. 첫 묶음이면 null. */
+  prevGroupPage: number | null;
+  /** 다음 묶음의 첫 페이지. 마지막 묶음이면 null. */
+  nextGroupPage: number | null;
+};
+
+/**
+ * 현재 페이지가 속한 번호 묶음을 계산한다.
+ * 예(17페이지, 묶음 10): 7페이지 → 1~10, 다음 11 / 14페이지 → 11~17, 이전 1.
+ * 이전/다음은 한 페이지가 아니라 인접 묶음의 첫 페이지로 이동한다.
+ */
+export function getPageGroup(
+  page: number,
+  totalPages: number,
+  groupSize = PAGE_GROUP_SIZE,
+): PageGroup {
+  const total = Math.max(1, totalPages);
+  const current = Math.min(Math.max(1, page), total);
+  const start = Math.floor((current - 1) / groupSize) * groupSize + 1;
+  const end = Math.min(start + groupSize - 1, total);
+  return {
+    start,
+    end,
+    prevGroupPage: start > 1 ? start - groupSize : null,
+    nextGroupPage: end < total ? end + 1 : null,
+  };
+}
+
 /**
  * URL 세그먼트 문자열을 페이지 번호로 해석한다.
  * `"2"`처럼 정규 표기만 허용하고 `"02"`, `"1.5"`, `"abc"`, 범위 밖 값은 null.
