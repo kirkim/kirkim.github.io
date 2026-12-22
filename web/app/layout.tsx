@@ -17,6 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // canonical 같은 URL 메타데이터를 상대 경로로 쓰면 이 주소 기준의 절대 URL이 된다
+  metadataBase: new URL(siteConfig.url),
   title: siteConfig.title,
   description: siteConfig.description,
 };
