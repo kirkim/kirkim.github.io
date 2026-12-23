@@ -1,23 +1,28 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
+import { getSitePageLinks } from "@/lib/site-pages";
+import { SitePageNav } from "@/app/_components/SitePageNav";
 
 /**
- * 모든 페이지 공통 헤더. 브랜드(홈 링크)와 실제 카테고리 링크만 둔다.
- * 검색·소개처럼 아직 없는 기능은 자리만 차지하는 가짜 링크를 만들지 않는다.
- * 좁은 화면에서는 카테고리 줄이 브랜드 아래로 내려가고 가로로 스크롤된다.
- * 좁은 화면(터치)에서는 링크 높이를 44px(min-h-11) 이상으로 두고, sm 이상은 한 줄 정렬을 유지한다.
+ * 모든 페이지 공통 헤더. 두 줄로 역할을 나눈다.
+ * - 윗줄: 브랜드(홈 링크)와 사이트 메뉴(About·Portfolio). 화면 폭과 무관하게 항상 같은 줄.
+ * - 아랫줄: "카테고리" 라벨이 붙은 글 카테고리 링크. 개수가 많아 가로로 스크롤된다.
+ * 두 메뉴는 서로 다른 nav 랜드마크(aria-label)라 보조기기에서도 구분된다.
+ * 검색처럼 아직 없는 기능은 자리만 차지하는 가짜 링크를 만들지 않는다.
+ * 좁은 화면(터치)에서는 링크 높이를 44px(min-h-11) 이상으로 둔다.
  */
 export function SiteHeader({
   categories,
 }: {
   categories: { name: string }[];
 }) {
+  const pages = getSitePageLinks();
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-y-1 px-5 py-1 sm:flex-row sm:items-center sm:gap-x-8 sm:py-0 sm:min-h-16">
+      <div className="mx-auto flex w-full max-w-5xl min-h-14 items-center justify-between gap-x-4 px-5 sm:min-h-16">
         <Link
           href="/"
-          className="flex min-h-11 shrink-0 items-center gap-2 self-start text-xl font-bold tracking-tight sm:self-auto"
+          className="flex min-h-11 shrink-0 items-center gap-2 text-xl font-bold tracking-tight"
         >
           <span
             aria-hidden="true"
@@ -27,16 +32,25 @@ export function SiteHeader({
           </span>
           {siteConfig.title}
         </Link>
+        <SitePageNav links={pages} />
+      </div>
+      <div className="border-t border-line bg-surface/60">
         <nav
-          aria-label="카테고리"
-          className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0"
+          aria-labelledby="site-category-nav-label"
+          className="mx-auto flex w-full max-w-5xl items-center gap-x-3 px-5"
         >
-          <ul className="flex gap-x-1 text-sm whitespace-nowrap">
+          <span
+            id="site-category-nav-label"
+            className="shrink-0 text-xs font-semibold tracking-wider text-muted"
+          >
+            카테고리
+          </span>
+          <ul className="-mr-5 flex min-w-0 flex-1 gap-x-1 overflow-x-auto pr-5 text-sm whitespace-nowrap sm:mr-0 sm:pr-0">
             {categories.map((c) => (
               <li key={c.name}>
                 <Link
                   href={`/category/${c.name}`}
-                  className="flex min-h-11 items-center rounded-md px-2.5 text-muted hover:bg-surface hover:text-foreground sm:min-h-0 sm:py-1.5"
+                  className="flex min-h-11 items-center rounded-md px-2.5 text-muted hover:bg-background hover:text-foreground sm:min-h-10"
                 >
                   {c.name}
                 </Link>
