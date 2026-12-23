@@ -31,6 +31,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
+        {/*
+          RSS 발견 링크. metadata.alternates.types에 두면 alternates(canonical)를 따로 정한
+          카테고리·아카이브 페이지에서 객체째 덮어써져 사라진다(얕은 병합).
+          React 19는 <link>를 어디서 렌더링해도 <head>로 옮기므로 모든 페이지에 하나씩 붙는다.
+        */}
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={siteConfig.title}
+          href={`${siteConfig.url}/feed.xml`}
+        />
         <SiteHeader categories={categories} />
         <div className="flex-1">{children}</div>
         <SiteFooter />
