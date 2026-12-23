@@ -1,52 +1,43 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { getCategories, getPostsByCategory } from "@/lib/posts";
+import { categoryParams, resolveCategoryListing } from "@/lib/category-pages";
+import { categoryCanonicalPath, categoryPageHref } from "@/lib/category-href";
+import { CategoryListing } from "@/app/category/[category]/category-listing";
+
+/** 상단 네비게이션에서 들어오는 카테고리 독립 목록 1페이지. 2페이지부터 `/category/<이름>/page/N`. */
+export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getCategories().map((c) => ({ category: c.name }));
+  return categoryParams();
 }
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ category: string }>;
-}): Promise<Metadata> {
+}: PageProps<"/category/[category]">): Promise<Metadata> {
   const { category } = await params;
-  return { title: `${category} · KirKim` };
+  const listing = resolveCategoryListing(category, "1");
+  if (!listing) return {};
+  return {
+    title: `${listing.category} · KirKim`,
+    alternates: {
+      canonical: categoryCanonicalPath(listing.category, listing.page),
+    },
+  };
 }
 
 export default async function CategoryPage({
   params,
-}: {
-  params: Promise<{ category: string }>;
-}) {
+}: PageProps<"/category/[category]">) {
   const { category } = await params;
-  const posts = getPostsByCategory(category);
-  if (posts.length === 0) notFound();
+  const listing = resolveCategoryListing(category, "1");
+  if (!listing) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-12">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">{category}</h1>
-        <p className="mt-1 text-sm text-zinc-500">글 {posts.length}개</p>
-      </header>
-
-      <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
-        {posts.map((post) => (
-          <li key={post.slugPath} className="py-4">
-            <Link href={`/posts/${post.slugPath}`} className="group block">
-              <time className="text-xs text-zinc-500">{post.date}</time>
-              <h2 className="mt-1 text-lg font-semibold tracking-tight group-hover:underline">
-                {post.title}
-              </h2>
-              {post.subtitle ? (
-                <p className="mt-0.5 text-sm text-zinc-500">{post.subtitle}</p>
-              ) : null}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <CategoryListing
+      category={listing.category}
+      posts={listing.posts}
+      page={1}
+      basePath={categoryPageHref(listing.category)}
+    />
   );
 }

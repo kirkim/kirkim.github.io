@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAllPosts } from "@/lib/posts";
-import { getTotalPages, parsePageParam } from "@/lib/pagination";
-import { PostIndex } from "@/app/_components/PostIndex";
+import {
+  EMPTY_PAGE_PLACEHOLDER,
+  getPagedSegments,
+  getTotalPages,
+  parsePageParam,
+} from "@/lib/pagination";
+import { PostListPanel } from "@/app/_components/PostListPanel";
 
 // generateStaticParams가 만든 번호 외에는 404 (정적 export에서도 필수)
 export const dynamicParams = false;
@@ -10,9 +15,6 @@ export const dynamicParams = false;
 function totalPages(): number {
   return getTotalPages(getAllPosts().length);
 }
-
-/** 글이 한 페이지 이하일 때만 쓰는 예약 자리표시 세그먼트 (숫자가 아님). */
-const EMPTY_PLACEHOLDER = "_empty";
 
 /**
  * 2페이지부터만 만든다. 1페이지의 정식 주소는 홈(`/`)이라 `/page/1`은 만들지 않는다.
@@ -26,16 +28,14 @@ const EMPTY_PLACEHOLDER = "_empty";
  * - 덕분에 `/page/1`을 포함한 모든 숫자 URL은 파일이 없어 호스트의 진짜 404(`404.html`)가 된다.
  */
 export function generateStaticParams() {
-  const total = totalPages();
-  if (total < 2) return [{ page: EMPTY_PLACEHOLDER }];
-  return Array.from({ length: total - 1 }, (_, i) => ({ page: String(i + 2) }));
+  const segments = getPagedSegments(totalPages());
+  if (segments.length === 0) return [{ page: EMPTY_PAGE_PLACEHOLDER }];
+  return segments.map((page) => ({ page }));
 }
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ page: string }>;
-}): Promise<Metadata> {
+}: PageProps<"/page/[page]">): Promise<Metadata> {
   const { page: raw } = await params;
   const page = parsePageParam(raw, totalPages());
   // 자리표시(`_empty`) 등 잘못된 값은 본문이 404이므로 제목도 기본값(레이아웃)을 쓴다
@@ -45,12 +45,12 @@ export async function generateMetadata({
 
 export default async function PostIndexPage({
   params,
-}: {
-  params: Promise<{ page: string }>;
-}) {
+}: PageProps<"/page/[page]">) {
   const { page: raw } = await params;
   const page = parsePageParam(raw, totalPages());
   if (page === null || page < 2) notFound();
 
-  return <PostIndex page={page} />;
+  return (
+    <PostListPanel posts={getAllPosts()} page={page} title="최근 글" basePath="/" />
+  );
 }
