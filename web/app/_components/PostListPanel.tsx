@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Post } from "@/lib/posts";
 import { getPageItems, getTotalPages } from "@/lib/pagination";
 import { PostList } from "@/app/_components/PostList";
@@ -14,6 +15,7 @@ export function PostListPanel({
   title,
   basePath,
   headingLevel = "h2",
+  beforeList,
 }: {
   posts: Post[];
   page: number;
@@ -21,6 +23,8 @@ export function PostListPanel({
   basePath: string;
   /** 홈에서는 소개의 h1 아래라 h2, 독립 페이지에서는 h1을 쓴다. */
   headingLevel?: "h1" | "h2";
+  /** 제목 줄과 글 목록 사이에 넣을 내용(카테고리 독립 페이지의 하위 태그 탐색). 홈은 쓰지 않는다. */
+  beforeList?: ReactNode;
 }) {
   const Heading = headingLevel;
   const headingId = "post-list-title";
@@ -42,6 +46,7 @@ export function PostListPanel({
         </Heading>
         <p className="shrink-0 text-xs text-muted">최신순 · 글 {posts.length}편</p>
       </div>
+      {beforeList}
       <PostList posts={getPageItems(posts, page)} />
       <Pagination
         page={page}

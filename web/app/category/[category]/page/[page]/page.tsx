@@ -5,6 +5,7 @@ import {
   resolveCategoryListing,
 } from "@/lib/category-pages";
 import { categoryCanonicalPath, categoryPageHref } from "@/lib/category-href";
+import { categoryTitle } from "@/lib/taxonomy";
 import { CategoryListing } from "@/app/category/[category]/category-listing";
 
 /** 카테고리 독립 목록 2페이지 이후. 1페이지 정식 주소는 `/category/<이름>`. */
@@ -21,7 +22,7 @@ export async function generateMetadata({
   const listing = resolveCategoryListing(category, page, 2);
   if (!listing) return {};
   return {
-    title: `${listing.category} ${listing.page}페이지 · KirKim`,
+    title: `${categoryTitle(listing.category)} ${listing.page}페이지 · KirKim`,
     alternates: {
       canonical: categoryCanonicalPath(listing.category, listing.page),
     },

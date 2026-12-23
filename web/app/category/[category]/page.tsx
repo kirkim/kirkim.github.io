@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { categoryParams, resolveCategoryListing } from "@/lib/category-pages";
 import { categoryCanonicalPath, categoryPageHref } from "@/lib/category-href";
+import { categoryTitle } from "@/lib/taxonomy";
 import { CategoryListing } from "@/app/category/[category]/category-listing";
 
 /** 상단 네비게이션에서 들어오는 카테고리 독립 목록 1페이지. 2페이지부터 `/category/<이름>/page/N`. */
@@ -18,7 +19,7 @@ export async function generateMetadata({
   const listing = resolveCategoryListing(category, "1");
   if (!listing) return {};
   return {
-    title: `${listing.category} · KirKim`,
+    title: `${categoryTitle(listing.category)} · KirKim`,
     alternates: {
       canonical: categoryCanonicalPath(listing.category, listing.page),
     },
