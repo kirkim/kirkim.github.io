@@ -28,6 +28,17 @@ export function HomeIntro({ latest }: { latest?: Post }) {
         <p className="mt-4 max-w-xl leading-relaxed text-muted break-keep">
           {intro}
         </p>
+        {/* 검색 진입점. 상단 헤더 메뉴는 별도 PR에서 다루므로 여기서는 홈 소개에만 둔다. */}
+        <Link
+          href="/search"
+          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface px-4 text-sm font-semibold text-foreground hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="9" cy="9" r="6" />
+            <path d="m14 14 4 4" strokeLinecap="round" />
+          </svg>
+          글 검색
+        </Link>
       </div>
 
       {latest ? (
