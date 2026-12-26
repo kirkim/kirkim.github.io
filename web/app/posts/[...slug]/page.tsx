@@ -6,6 +6,8 @@ import { getAllPosts, getPostBySlug, getPostBody } from "@/lib/posts";
 import { renderMarkdownWithToc } from "@/lib/markdown";
 import { categoryPageHref } from "@/lib/category-href";
 import { PostToc } from "./post-toc";
+import { PostNeighborNav } from "./post-neighbor-nav";
+import { getPostNeighbors } from "@/lib/post-neighbors";
 
 export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
@@ -38,6 +40,7 @@ export default async function PostPage({
 
   const { html, toc } = await renderMarkdownWithToc(getPostBody(post));
   const hasToc = toc.length > 0;
+  const neighbors = getPostNeighbors(getAllPosts(), post.slugPath);
 
   // 목차는 DOM에서 본문 앞에 한 번만 둔다. 좁은 화면에서는 그 순서대로 본문 앞 상자로 보이고,
   // lg 이상에서는 같은 요소를 그리드 오른쪽 칸(헤더~본문 두 행에 걸침)에 sticky로 배치한다.
@@ -87,6 +90,7 @@ export default async function PostPage({
         className="post-content min-w-0 lg:col-start-1 lg:row-start-2"
         dangerouslySetInnerHTML={{ __html: html }}
       />
+      <PostNeighborNav {...neighbors} className="min-w-0 lg:col-start-1 lg:row-start-3" />
     </PostArticle>
   );
 }
