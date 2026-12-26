@@ -79,7 +79,6 @@ comments: true
 <kkr>
 <b style="color: #999999; font-style: italic;">#---- numpy모듈 설치 ----#</b><br />
 pip install numpy<br />
-
 <b style="color: #999999; font-style: italic;">#---- pandas모듈 설치 ----#</b><br />
 pip install pandas<br />
 </kkr>

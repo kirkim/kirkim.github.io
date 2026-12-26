@@ -318,6 +318,11 @@ body {
   border-radius: 3px;
   color: #ffffffcc;
 }
+/* 상자 바탕은 테마와 무관하게 어두우므로, 라이트 accent(2.6:1) 대신 상자 글자색을 따른다. 밑줄은 유지. */
+.post-content kkr a,
+.post-content kkr2 a {
+  color: inherit;
+}
 
 /*
  * 다크 모드에서 원문 인라인 색 대비 보정. 라이트 모드는 원문 색 그대로 둔다.
