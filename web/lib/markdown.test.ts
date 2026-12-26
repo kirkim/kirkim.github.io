@@ -46,3 +46,17 @@ test("코드·이미지·미일치 URL은 그대로 둔다", async () => {
   assert.ok(html.includes(`src="https://kirkim.github.io/assets/img/a.png"`), html);
   assert.ok(html.includes(`<a href="${unknown}">unknown</a>`), html);
 });
+
+// jupyz_basic1 원문 <kkr> 안의 빈 줄 하나를 지웠다(글자·태그는 그대로). CommonMark에서는 빈 줄이
+// HTML 블록을 끝내 </kkr>가 <p> 안으로 들어가고 HTML 파서가 이를 버려, 상자가 (3)~(5)절까지 감쌌다.
+test("실제 글 jupyz_basic1: <kkr> 상자가 뒤 절을 감싸지 않는다", async () => {
+  const { readFileSync } = await import("node:fs");
+  const matter = (await import("gray-matter")).default;
+  const src = new URL("../content/posts/etc/languages/2021-03-27-jupyz_basic1.md", import.meta.url);
+  const html = await renderMarkdown(matter(readFileSync(src, "utf8")).content);
+  const boxes = [...html.matchAll(/<kkr>([\s\S]*?)<\/kkr>/g)].map((m) => m[1]);
+  assert.equal(boxes.length, 4, html);
+  for (const box of boxes) assert.ok(!/<h\d|<pre|<kkr/.test(box), box);
+  // 두 설치 명령은 여전히 첫 상자 안에 있다
+  assert.ok(boxes[0].includes("pip install numpy") && boxes[0].includes("pip install pandas"), boxes[0]);
+});
