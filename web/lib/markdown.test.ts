@@ -60,3 +60,46 @@ test("실제 글 jupyz_basic1: <kkr> 상자가 뒤 절을 감싸지 않는다", 
   // 두 설치 명령은 여전히 첫 상자 안에 있다
   assert.ok(boxes[0].includes("pip install numpy") && boxes[0].includes("pip install pandas"), boxes[0]);
 });
+
+// gnl 글 두 편: 생 HTML heading 바로 다음 줄의 목록/펜스가 HTML 블록에 붙어 글자로 보였다.
+// 원문에는 heading 뒤 빈 줄만 넣었고, gnl_main <출력> 상자 안 빈 줄 하나를 지웠다(글자·태그·CRLF 그대로).
+async function renderGnl(name: string) {
+  const { readFileSync } = await import("node:fs");
+  const matter = (await import("gray-matter")).default;
+  const src = new URL(`../content/posts/42seoul/gnl/2021-02-27-${name}.md`, import.meta.url);
+  const content = matter(readFileSync(src, "utf8")).content;
+  return { content, html: await renderMarkdown(content) };
+}
+
+test("실제 글 gnl_util_func: 목록·<unistd.h>·코드 블록이 제대로 렌더링되고 색인된다", async () => {
+  const { markdownToSearchText } = await import("./search-text.ts");
+  const { content, html } = await renderGnl("gnl_util_func");
+  assert.ok(html.includes("<code>&#x3C;unistd.h></code>"), html);
+  assert.ok(!html.includes("<unistd"), html);
+  assert.equal((html.match(/<ul>/g) ?? []).length, 1, html);
+  assert.equal((html.match(/<ol>/g) ?? []).length, 1, html);
+  // 네 함수 모두 각자의 C 코드 블록이고, 펜스 표기나 heading이 코드 안에 남지 않는다
+  const codes = [...html.matchAll(/<code class="hljs language-c">([\s\S]*?)<\/code>/g)].map((m) => m[1]);
+  assert.equal(codes.length, 4, html);
+  for (const code of codes) assert.ok(!/```|&#x3C;h\d/.test(code), code);
+  assert.ok(!html.includes("```"), html);
+  const text = markdownToSearchText(content);
+  assert.ok(text.includes("<unistd.h>헤더파일"), text);
+  assert.ok(!text.includes("ft_memcpy(result"), text);
+});
+
+test("실제 글 gnl_main: 첫 코드 펜스와 출력 상자가 각자 닫힌다", async () => {
+  const { html } = await renderGnl("gnl_main");
+  assert.ok(html.includes("<ul>\n<li>여러가지 방법으로"), html);
+  assert.ok(!html.includes("**"), html);
+  const codes = [...html.matchAll(/<code class="hljs language-c">([\s\S]*?)<\/code>/g)].map((m) => m[1]);
+  assert.equal(codes.length, 1, html);
+  const code = codes[0].replace(/<[^>]+>/g, "");
+  assert.ok(code.includes("int main(void)") && code.trimEnd().endsWith("}") && !code.includes("```"), code);
+  const boxes = [...html.matchAll(/<kkr>([\s\S]*?)<\/kkr>/g)].map((m) => m[1]);
+  assert.equal(boxes.length, 2, html);
+  for (const box of boxes) assert.ok(!/<h\d|<pre|<p>|<kkr/.test(box), box);
+  assert.ok(boxes[1].includes("./a.out") && boxes[1].includes("2: nice to meet you!"), boxes[1]);
+  // 마지막 이전포스트 heading은 상자 밖에 있다
+  assert.ok(/<\/kkr>\s*<hr>[\s\S]*<h2 id="이전포스트/.test(html), html);
+});
