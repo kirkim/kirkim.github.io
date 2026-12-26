@@ -22,7 +22,8 @@ function samePath(a: string, b: string) {
 /**
  * 헤더 오른쪽의 사이트 메뉴(About·Portfolio·검색). 카테고리 목록과는 별도의 nav로 두어
  * 보조기기에서도 "사이트 메뉴"와 "카테고리"가 다른 랜드마크로 읽힌다.
- * 320px 화면에서도 브랜드와 세 링크가 한 줄에 들어가도록 좁은 화면에서는 좌우 여백만 줄이고,
+ * 320px 화면에서도 브랜드와 세 링크가 한 줄에 들어가도록 좁은 화면에서는 좌우 여백만 줄이고
+ * (브랜드·메뉴 모두 shrink-0이라, 넘치면 줄어들지 않고 헤더 안쪽 여백 밖으로 밀려난다),
  * 터치 목표(높이·너비 44px)는 유지한다. 현재 페이지는 aria-current="page"와 강조색으로 표시한다. 현재 경로가 필요해
  * 클라이언트 컴포넌트로 분리했다(정적 경로라 usePathname은 빌드 때도 결정된다).
  */
@@ -38,7 +39,7 @@ export function SitePageNav({ links }: { links: SiteNavLink[] }) {
               <Link
                 href={link.href}
                 aria-current={current ? "page" : undefined}
-                className={`flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 hover:bg-surface sm:px-3 ${
+                className={`flex min-h-11 min-w-11 items-center justify-center rounded-md px-1.5 hover:bg-surface sm:px-3 ${
                   current
                     ? "bg-accent-soft text-accent"
                     : "text-foreground hover:text-accent"

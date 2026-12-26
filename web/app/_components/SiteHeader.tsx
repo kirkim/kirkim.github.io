@@ -25,7 +25,7 @@ export function SiteHeader({
   const links = [...getSitePageLinks(), SEARCH_LINK];
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex w-full max-w-5xl min-h-14 items-center justify-between gap-x-4 px-5 sm:min-h-16">
+      <div className="mx-auto flex w-full max-w-5xl min-h-14 items-center justify-between gap-x-2 px-5 sm:min-h-16 sm:gap-x-4">
         <Link
           href="/"
           className="flex min-h-11 shrink-0 items-center gap-2 text-xl font-bold tracking-tight"
