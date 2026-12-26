@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { categoryParams, resolveCategoryListing } from "@/lib/category-pages";
 import { categoryCanonicalPath, homeCategoryHref } from "@/lib/category-href";
 import { PostListPanel } from "@/app/_components/PostListPanel";
+import { CategoryTagsLink } from "@/app/(home)/archive/[category]/category-tags-link";
 
 /**
  * 홈에서 카테고리를 고른 화면. 소개·사이드바는 홈 레이아웃이 유지하고 여기서는 가운데 목록만 그린다.
@@ -41,6 +42,7 @@ export default async function HomeCategoryPage({
       page={1}
       title={listing.category}
       basePath={homeCategoryHref(listing.category)}
+      beforeList={<CategoryTagsLink category={listing.category} />}
     />
   );
 }

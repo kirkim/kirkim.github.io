@@ -6,6 +6,7 @@ import {
 } from "@/lib/category-pages";
 import { categoryCanonicalPath, homeCategoryHref } from "@/lib/category-href";
 import { PostListPanel } from "@/app/_components/PostListPanel";
+import { CategoryTagsLink } from "@/app/(home)/archive/[category]/category-tags-link";
 
 /** 홈 카테고리 목록의 2페이지 이후. 1페이지 정식 주소는 `/archive/<이름>`. */
 export const dynamicParams = false;
@@ -41,6 +42,7 @@ export default async function HomeCategoryPagedPage({
       page={listing.page}
       title={listing.category}
       basePath={homeCategoryHref(listing.category)}
+      beforeList={<CategoryTagsLink category={listing.category} />}
     />
   );
 }

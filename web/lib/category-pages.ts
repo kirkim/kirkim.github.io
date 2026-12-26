@@ -1,4 +1,5 @@
-import { getCategories, getPostsByCategory } from "./posts.ts";
+import { getAllPosts, getCategories, getPostsByCategory } from "./posts.ts";
+import { buildCategoryTags, type CategoryTag } from "./taxonomy.ts";
 import {
   EMPTY_PAGE_PLACEHOLDER,
   getPagedSegments,
@@ -52,6 +53,68 @@ export function resolveCategoryListing(
   const page = parsePageParam(rawPage, getTotalPages(posts.length));
   if (page === null || page < minPage) return null;
   return { category, posts, page };
+}
+
+/** 카테고리의 하위 태그(글이 있는 것만, Jekyll 순서). */
+export function getCategoryTags(category: string): CategoryTag[] {
+  return buildCategoryTags(getAllPosts(), category);
+}
+
+/** `[category]/[tag]` 정적 경로: 카테고리마다 글이 있는 태그 전부 */
+export function categoryTagParams(): { category: string; tag: string }[] {
+  return getCategories().flatMap((c) =>
+    getCategoryTags(c.name).map((t) => ({ category: c.name, tag: t.slug })),
+  );
+}
+
+/**
+ * `[category]/[tag]/page/[page]` 정적 경로: 태그마다 2페이지부터.
+ * 만들 페이지가 없으면 카테고리 `/page/N`과 같은 이유로 자리표시 하나만 넘긴다.
+ */
+export function categoryTagPagedParams(): {
+  category: string;
+  tag: string;
+  page: string;
+}[] {
+  const params = categoryTagParams().flatMap(({ category, tag }) => {
+    const count =
+      getCategoryTags(category).find((t) => t.slug === tag)?.count ?? 0;
+    return getPagedSegments(getTotalPages(count)).map((page) => ({
+      category,
+      tag,
+      page,
+    }));
+  });
+  if (params.length > 0) return params;
+  const first = categoryTagParams()[0];
+  return [
+    {
+      category: first?.category ?? EMPTY_PAGE_PLACEHOLDER,
+      tag: first?.tag ?? EMPTY_PAGE_PLACEHOLDER,
+      page: EMPTY_PAGE_PLACEHOLDER,
+    },
+  ];
+}
+
+/**
+ * 카테고리 안 태그 목록의 세그먼트 해석. 글이 없는 카테고리·태그 조합, 범위 밖 번호면 null.
+ * `tags`는 같은 카테고리의 하위 태그 전체(탐색 링크용)다.
+ */
+export function resolveCategoryTagListing(
+  rawCategory: string,
+  rawTag: string,
+  rawPage: string,
+  minPage = 1,
+) {
+  const category = safeDecode(rawCategory);
+  const tag = safeDecode(rawTag);
+  const tags = getCategoryTags(category);
+  const current = tags.find((t) => t.slug === tag);
+  if (!current) return null;
+  const posts = getPostsByCategory(category).filter((p) => p.tags.includes(tag));
+  const page = parsePageParam(rawPage, getTotalPages(posts.length));
+  if (page === null || page < minPage) return null;
+  return { category, tag: current, tags, posts, page };
 }
 
 /** 정적 export에서 params는 보통 디코딩돼 오지만, 한글·공백 이름에 대비해 한 번 더 확인한다. */
