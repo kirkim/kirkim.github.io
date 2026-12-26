@@ -42,6 +42,11 @@ jobs:
           if [ -n "$(find out -type l)" ]; then
             echo "out/ 안에 symlink가 있습니다(배포 부적합):"; find out -type l; exit 1
           fi
+      # sitemap/robots/RSS 배포 계약(XML 파싱, 중복, 대상 실파일). 운영 주소는 web/lib/site-config.ts의 siteConfig.url과 같게 유지.
+      - name: Verify export contracts (sitemap / robots / RSS)
+        run: |
+          python3 -m unittest discover -s scripts -p "test_*.py"
+          python3 scripts/verify_export.py out https://kirkim.github.io
       - uses: actions/upload-pages-artifact@v4
         with:
           path: web/out
