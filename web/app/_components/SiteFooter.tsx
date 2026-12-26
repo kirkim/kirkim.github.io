@@ -8,7 +8,13 @@ export function SiteFooter() {
         <span>
           {siteConfig.title} · {siteConfig.description}
         </span>
-        <span>© {new Date().getFullYear()} {siteConfig.title}</span>
+        <span className="flex gap-3">
+          {/* 정적 파일이라 next/link 대신 일반 링크 */}
+          <a href="/feed.xml" className="hover:text-foreground hover:underline">
+            RSS
+          </a>
+          <span>© {new Date().getFullYear()} {siteConfig.title}</span>
+        </span>
       </div>
     </footer>
   );
