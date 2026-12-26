@@ -4,6 +4,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/app/_components/SiteHeader";
 import { SiteFooter } from "@/app/_components/SiteFooter";
 import { getCategories } from "@/lib/posts";
+import { GoogleIntegrations } from "@/app/_components/GoogleIntegrations";
+import { googleIntegrations } from "@/lib/google-integrations";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -21,6 +23,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: siteConfig.title,
   description: siteConfig.description,
+  // 구 Jekyll `_includes/head.html`의 Search Console 소유권 확인 meta를 그대로 유지한다
+  verification: { google: googleIntegrations.searchConsoleVerification },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -45,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader categories={categories} />
         <div className="flex-1">{children}</div>
         <SiteFooter />
+        <GoogleIntegrations />
       </body>
     </html>
   );
