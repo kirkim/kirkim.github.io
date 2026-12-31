@@ -1,5 +1,5 @@
 import { PostArticle } from "./post-article";
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getAllPosts, getPostBySlug, getPostBody } from "@/lib/posts";
@@ -8,25 +8,28 @@ import { categoryPageHref } from "@/lib/category-href";
 import { PostToc } from "./post-toc";
 import { PostNeighborNav } from "./post-neighbor-nav";
 import { getPostNeighbors } from "@/lib/post-neighbors";
+import { postSocialMetadata } from "@/lib/post-social-metadata";
+import { siteConfig } from "@/lib/site-config";
 
 export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string[] }>;
-}): Promise<Metadata> {
+export async function generateMetadata(
+  {
+    params,
+  }: {
+    params: Promise<{ slug: string[] }>;
+  },
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
   const { slug } = await params;
   const post = getPostBySlug(slug);
   if (!post) return {};
-  const description = post.subtitle || `${post.category} · ${post.date}`;
-  return {
-    title: `${post.title} · KirKim`,
-    description,
-    openGraph: { title: post.title, description, type: "article" },
-  };
+  // 공유 카드 이미지는 app/opengraph-image.png 파일 규칙이 root에 붙인 한 장을 이어받아
+  // OG·X 양쪽에 쓴다. openGraph를 반환하면 부모 값이 객체째 교체되기 때문이다(얕은 병합).
+  const { openGraph } = await parent;
+  return postSocialMetadata(post, siteConfig, openGraph?.images);
 }
 
 export default async function PostPage({
