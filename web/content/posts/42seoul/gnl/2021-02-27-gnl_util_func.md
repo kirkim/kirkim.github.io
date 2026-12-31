@@ -12,9 +12,11 @@ comments: true
 
 * * *
 <h2>1️⃣ 유틸함수</h2>
+
 * **get_next_line**함수는 기본적으로 `<unistd.h>`헤더파일에 선언된 **저수준입출력함수**를 이용하여 구현할 예정입니다.<br />**저수준입출력함수**에 관한 내용은 (1)<a href="https://kirkim.github.io/c/2021/02/18/lowfildefunc(1).html" target="blank"> open,close함수</a>, (2)<a href="https://kirkim.github.io/c/2021/02/20/lowfildefunc(2).html" target="blank"> read,write,lseek함수</a>을 참고하시면 됩니다.
 * 그외에 필요한 함수들은 따로 `get_next_line_utils.c`파일에 구현하여 사용할 예정입니다.
 <h4 align="left">&#60; 추가적으로 필요한 함수 &#62;</h4>
+
 1. 문자열의 길이를 새어주는 함수(strlen)
 2. 메모리를 복사해주는 함수(memcpy)
 3. 기존문자열에 새로운문자열을 붙여 새로 할당한 메모리에 복사하는 함수(strjoin)
@@ -42,6 +44,7 @@ size_t ft_strlen(const char *str)
 
 <h3 align="left">2. &#60; ft_memcpy &#62;</h3>
 <a href="https://kirkim.github.io/c/2021/02/08/memcpy.html" target="blank"> memcpy함수</a>포스트를 참고하시면 됩니다.
+
 ```c
 void *ft_memcpy(void *dst, const void *src, size_t size)
 {
