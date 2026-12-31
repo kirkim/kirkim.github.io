@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/lib/site-config";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/app/_components/SiteHeader";
@@ -6,6 +6,8 @@ import { SiteFooter } from "@/app/_components/SiteFooter";
 import { getCategories } from "@/lib/posts";
 import { GoogleIntegrations } from "@/app/_components/GoogleIntegrations";
 import { googleIntegrations } from "@/lib/google-integrations";
+import { ServiceWorkerRegister } from "@/app/_components/ServiceWorkerRegister";
+import { pwa } from "@/lib/pwa";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,6 +27,16 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   // 구 Jekyll `_includes/head.html`의 Search Console 소유권 확인 meta를 그대로 유지한다
   verification: { google: googleIntegrations.searchConsoleVerification },
+  // iOS 홈 화면 추가 아이콘. manifest 아이콘과 같은 브랜드 로고를 쓴다.
+  icons: { apple: pwa.icons[0].src },
+};
+
+// 브라우저 UI(주소창·설치 앱 제목 표시줄) 색. 라이트/다크 바탕 토큰과 맞춘다.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: pwa.colors.lightBackground },
+    { media: "(prefers-color-scheme: dark)", color: pwa.colors.darkBackground },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -50,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="flex-1">{children}</div>
         <SiteFooter />
         <GoogleIntegrations />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
