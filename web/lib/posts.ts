@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { legacyPostAliasRedirects } from "./legacy-post-aliases.ts";
 
 const POSTS_DIR = path.join(process.cwd(), "content", "posts");
 
@@ -114,12 +115,20 @@ export function getPostBody(post: Post): string {
   return matter(fs.readFileSync(post.filePath, "utf8")).content;
 }
 
-/** 구 Jekyll URL → 새 경로 매핑 (리다이렉트용) */
+/**
+ * 구 Jekyll URL → 새 경로 매핑 (리다이렉트·본문 링크 변환용).
+ * 글마다 현재 구 주소(oldPath) 1개 + 카테고리 변경 전 주소의 명시 별칭(legacy-post-aliases.ts).
+ * RSS GUID 등 "글의 대표 구 주소"가 필요한 곳은 이 목록이 아니라 Post.oldPath를 쓴다.
+ */
 export function getRedirects(): { source: string; destination: string }[] {
-  return getAllPosts().map((p) => ({
-    source: p.oldPath,
-    destination: `/posts/${p.slugPath}`,
-  }));
+  const posts = getAllPosts();
+  return [
+    ...posts.map((p) => ({
+      source: p.oldPath,
+      destination: `/posts/${p.slugPath}`,
+    })),
+    ...legacyPostAliasRedirects(posts),
+  ];
 }
 
 /** 카테고리 목록 (글 수 내림차순) */

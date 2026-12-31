@@ -3,6 +3,8 @@
  * 구 Jekyll URL마다 meta-refresh + fallback 링크 stub HTML을 out/ 아래에 생성한다.
  *
  * 매핑은 lib/posts.ts의 getRedirects() 재사용({source: 구 URL, destination: /posts/<slugPath>}).
+ * 여기에는 글마다 현재 구 주소와, 카테고리가 바뀌기 전 구 주소의 명시 별칭
+ * (lib/legacy-post-aliases.ts)이 함께 들어 있다. 한 글에 stub가 둘 이상일 수 있다.
  * destination을 split해 (a) 대상 export 파일 경로와 (b) 세그먼트 인코딩 URL을 만든다.
  *
  * - refresh/fallback: 루트 상대 경로 (로컬 out/ 서빙에서도 동작)
@@ -10,8 +12,8 @@
  * - 세그먼트별 encodeURIComponent (#, ? 등 보존)
  * - 대상 export 파일 누락 / 경로 충돌 / out/ 밖 경로는 실패 처리(wx flag 포함)
  *
- * 독립 페이지(About·Portfolio)의 구 주소(/about.html 등)도 lib/site-pages.ts의
- * getSitePageRedirects()로 같은 검사(대상 존재·out/ 범위·중복·wx)를 거쳐 stub를 만든다.
+ * 독립 페이지(About·Portfolio)의 구 주소(/about.html 등)와 검색 `/search.html` → `/search/`도
+ * lib/site-pages.ts의 getSitePageRedirects()로 같은 검사(대상 존재·out/ 범위·중복·wx)를 거쳐 stub를 만든다.
  *
  * 구 목록 주소(태그 `/tag/<이름>/`, 홈 페이지네이션 `/page-N/`)는 lib/legacy-list-redirects.ts의
  * 매핑으로 같은 검사를 거친다. 끝이 `/`인 디렉터리형 주소는 `<경로>/index.html` stub가 된다.
