@@ -129,3 +129,24 @@ test("markdownToSearchText: 생 HTML 블록 안에서 글자로 보이는 펜스
   }
   assert.doesNotMatch(text, /\uE000/);
 });
+
+test("markdownToSearchText: 들여쓰기 코드·생 HTML <pre>는 기본 경로에서 보존, excludeAllCodeBlocks면 제외", () => {
+  const md = [
+    "본문 문장",
+    "",
+    "    indentedCode = 1",
+    "",
+    "<pre><code>rawPreCode()</code></pre>",
+    "",
+    "```",
+    "fencedCode()",
+    "```",
+    "",
+    "끝 `inlineCode`",
+  ].join("\n");
+  assert.equal(markdownToSearchText(md), "본문 문장 indentedCode = 1 rawPreCode() 끝 inlineCode");
+  assert.equal(
+    markdownToSearchText(md, { excludeAllCodeBlocks: true }),
+    "본문 문장 끝 inlineCode",
+  );
+});

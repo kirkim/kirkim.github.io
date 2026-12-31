@@ -89,7 +89,7 @@ function isFencedPre(node: HastNode, source: string): boolean {
   return open !== null && source.slice(start, end).trimEnd().endsWith(open[1]);
 }
 
-function collect(node: HastNode, source: string, out: string[]): void {
+function collect(node: HastNode, source: string, out: string[], skipAllPre = false): void {
   if (node.type === "text") {
     out.push(node.value ?? "");
     return;
@@ -97,22 +97,22 @@ function collect(node: HastNode, source: string, out: string[]): void {
   // 주석·doctype 등은 children이 없어 자연히 빠진다
   if (node.type === "element") {
     const tag = node.tagName ?? "";
-    if (SKIPPED.has(tag) || (tag === "pre" && isFencedPre(node, source))) return;
+    if (SKIPPED.has(tag) || (tag === "pre" && (skipAllPre || isFencedPre(node, source)))) return;
     if (BLOCK.has(tag)) {
       out.push(" ");
-      node.children?.forEach((c) => collect(c, source, out));
+      node.children?.forEach((c) => collect(c, source, out, skipAllPre));
       out.push(" ");
       return;
     }
     const marker = underscoreMarker(node, source);
     if (marker) {
       out.push(marker);
-      node.children?.forEach((c) => collect(c, source, out));
+      node.children?.forEach((c) => collect(c, source, out, skipAllPre));
       out.push(marker);
       return;
     }
   }
-  node.children?.forEach((c) => collect(c, source, out));
+  node.children?.forEach((c) => collect(c, source, out, skipAllPre));
 }
 
 /**
@@ -136,11 +136,22 @@ function maskFences(markdown: string): string {
   return markdown.replace(FENCE, (block) => block.replace(/[^\n]/g, MASK));
 }
 
-export function markdownToSearchText(markdown: string): string {
+export interface MarkdownTextOptions {
+  /**
+   * true면 펜스뿐 아니라 화면에서 코드 블록이 되는 모든 `pre`(4칸 들여쓰기 코드, 생 HTML `<pre>`)도 뺀다.
+   * 읽기 시간용. 검색 색인은 기본값(false)으로 기존 결과를 그대로 유지한다.
+   */
+  excludeAllCodeBlocks?: boolean;
+}
+
+export function markdownToSearchText(
+  markdown: string,
+  { excludeAllCodeBlocks = false }: MarkdownTextOptions = {},
+): string {
   const source = maskFences(markdown);
   const tree = processor.runSync(processor.parse(source)) as HastNode;
   const out: string[] = [];
-  collect(tree, source, out);
+  collect(tree, source, out, excludeAllCodeBlocks);
   return out
     .join("")
     .replaceAll(MASK, " ")
