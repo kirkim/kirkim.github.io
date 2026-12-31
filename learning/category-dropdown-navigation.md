@@ -78,7 +78,7 @@ if (prevPath !== pathname) { setPrevPath(pathname); setOpen(null); }
 
 ## 5. 표시명 재사용
 
-글 front matter에는 slug(`ios`, `42seoul`)만 있다. 표시명(`iOS`, `42Seoul`)은 `lib/taxonomy.ts`의 `categoryTitle()`/`tagTitle()` 한 곳에 있다. 이번에 헤더 드롭다운뿐 아니라 홈 사이드바·모바일 탭, 글 목록·글 상단 메타·meta description, 홈 카테고리 제목, 검색 결과에서도 같은 함수를 쓰게 했다. 화면마다 "ios"/"iOS"가 섞이던 불일치가 사라지고, 이름을 바꿀 땐 한 곳만 고치면 된다. URL은 여전히 slug라 주소는 바뀌지 않는다.
+글 front matter에는 slug(`ios`, `42seoul`)만 있다. 표시명(`iOS`, `42Seoul`)은 `lib/taxonomy.ts`의 `categoryTitle()`/`tagTitle()` 한 곳에 있다. 이번에 헤더 드롭다운뿐 아니라 홈 사이드바·모바일 탭, 글 목록·글 상단 정보, 홈 카테고리 제목, 검색 결과에서도 같은 함수를 쓰게 했다. 화면마다 "ios"/"iOS"가 섞이던 불일치가 사라지고, 이름을 바꿀 땐 한 곳만 고치면 된다. URL은 여전히 slug라 주소는 바뀌지 않는다.
 
 ## 6. 검증
 
