@@ -22,7 +22,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = getPostBySlug(slug);
   if (!post) return {};
-  const description = post.subtitle || `${categoryTitle(post.category)} · ${post.date}`;
+  const description = post.subtitle || `${post.category} · ${post.date}`;
   return {
     title: `${post.title} · KirKim`,
     description,
