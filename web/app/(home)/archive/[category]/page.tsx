@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { categoryParams, resolveCategoryListing } from "@/lib/category-pages";
 import { categoryCanonicalPath, homeCategoryHref } from "@/lib/category-href";
+import { categoryTitle } from "@/lib/taxonomy";
 import { PostListPanel } from "@/app/_components/PostListPanel";
 import { CategoryTagsLink } from "@/app/(home)/archive/[category]/category-tags-link";
 
@@ -22,7 +23,7 @@ export async function generateMetadata({
   const listing = resolveCategoryListing(category, "1");
   if (!listing) return {};
   return {
-    title: `${listing.category} · KirKim`,
+    title: `${categoryTitle(listing.category)} · KirKim`,
     alternates: {
       canonical: categoryCanonicalPath(listing.category, listing.page),
     },
@@ -40,7 +41,7 @@ export default async function HomeCategoryPage({
     <PostListPanel
       posts={listing.posts}
       page={1}
-      title={listing.category}
+      title={categoryTitle(listing.category)}
       basePath={homeCategoryHref(listing.category)}
       beforeList={<CategoryTagsLink category={listing.category} />}
     />

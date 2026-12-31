@@ -5,6 +5,7 @@ import {
   resolveCategoryListing,
 } from "@/lib/category-pages";
 import { categoryCanonicalPath, homeCategoryHref } from "@/lib/category-href";
+import { categoryTitle } from "@/lib/taxonomy";
 import { PostListPanel } from "@/app/_components/PostListPanel";
 import { CategoryTagsLink } from "@/app/(home)/archive/[category]/category-tags-link";
 
@@ -22,7 +23,7 @@ export async function generateMetadata({
   const listing = resolveCategoryListing(category, page, 2);
   if (!listing) return {};
   return {
-    title: `${listing.category} ${listing.page}페이지 · KirKim`,
+    title: `${categoryTitle(listing.category)} ${listing.page}페이지 · KirKim`,
     alternates: {
       canonical: categoryCanonicalPath(listing.category, listing.page),
     },
@@ -40,7 +41,7 @@ export default async function HomeCategoryPagedPage({
     <PostListPanel
       posts={listing.posts}
       page={listing.page}
-      title={listing.category}
+      title={categoryTitle(listing.category)}
       basePath={homeCategoryHref(listing.category)}
       beforeList={<CategoryTagsLink category={listing.category} />}
     />

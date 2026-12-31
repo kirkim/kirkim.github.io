@@ -116,3 +116,35 @@ export function categoryTagCanonicalPath(
 ): string {
   return `${pageHref(page, categoryTagHref(category, tag))}/`;
 }
+
+export type CategoryMenuTag = { slug: string; title: string; count: number; href: string };
+export type CategoryMenuItem = {
+  slug: string;
+  title: string;
+  count: number;
+  /** 카테고리 전체 글 목록 주소 `/category/<카테고리>` */
+  href: string;
+  /** 글이 있는 하위 태그(`buildCategoryTags` 순서). 없으면 빈 배열. */
+  tags: CategoryMenuTag[];
+};
+
+/**
+ * 상단 카테고리 드롭다운 데이터(2계층). 카테고리 순서는 넘겨받은 `categories` 순서를 그대로 쓰고,
+ * 표시명·하위 태그·주소는 카테고리 독립 목록과 같은 함수로 만든다(주소 체계를 새로 만들지 않는다).
+ * 서버에서 만든 뒤 클라이언트 메뉴에는 이 직렬화 가능한 값만 넘긴다.
+ */
+export function buildCategoryMenu(
+  posts: readonly { category: string; tags: readonly string[] }[],
+  categories: readonly { name: string; count: number }[],
+): CategoryMenuItem[] {
+  return categories.map((c) => ({
+    slug: c.name,
+    title: categoryTitle(c.name),
+    count: c.count,
+    href: categoryPageHref(c.name),
+    tags: buildCategoryTags(posts, c.name).map((t) => ({
+      ...t,
+      href: categoryTagHref(c.name, t.slug),
+    })),
+  }));
+}
