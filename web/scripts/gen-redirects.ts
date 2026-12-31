@@ -13,14 +13,23 @@
  * 독립 페이지(About·Portfolio)의 구 주소(/about.html 등)도 lib/site-pages.ts의
  * getSitePageRedirects()로 같은 검사(대상 존재·out/ 범위·중복·wx)를 거쳐 stub를 만든다.
  *
+ * 구 목록 주소(태그 `/tag/<이름>/`, 홈 페이지네이션 `/page-N/`)는 lib/legacy-list-redirects.ts의
+ * 매핑으로 같은 검사를 거친다. 끝이 `/`인 디렉터리형 주소는 `<경로>/index.html` stub가 된다.
+ *
  * 실행: cd web && node --experimental-strip-types scripts/gen-redirects.ts
  * (package.json postbuild에서 next build 뒤 자동 실행)
  */
 import fs from "node:fs";
 import path from "node:path";
-import { getRedirects } from "../lib/posts.ts";
+import { getAllPosts, getRedirects } from "../lib/posts.ts";
 import { postSegments, toExportHref } from "../lib/post-url.ts";
 import { getSitePageRedirects } from "../lib/site-pages.ts";
+import { categoryTagParams } from "../lib/category-pages.ts";
+import { getTotalPages } from "../lib/pagination.ts";
+import {
+  legacyHomePageRedirects,
+  legacyTagRedirects,
+} from "../lib/legacy-list-redirects.ts";
 
 const OUT_DIR = path.join(process.cwd(), "out");
 const SITE_URL = (process.env.SITE_URL ?? "https://kirkim.github.io").replace(
@@ -74,8 +83,9 @@ function writeStub(
     return false;
   }
 
-  // stub 파일 경로 (실제 경로 기준 중복/범위 검증)
-  const stubPath = path.resolve(OUT_DIR, source.replace(/^\/+/, ""));
+  // stub 파일 경로 (실제 경로 기준 중복/범위 검증). `/tag/x/` 같은 디렉터리형 주소는 index.html
+  const stubRel = source.replace(/^\/+/, "") + (source.endsWith("/") ? "index.html" : "");
+  const stubPath = path.resolve(OUT_DIR, stubRel);
   if (stubPath !== OUT_DIR && !stubPath.startsWith(OUT_DIR + path.sep)) {
     problems.push(`out/ 밖 경로: ${source}`);
     return false;
@@ -138,6 +148,29 @@ function main() {
     }
   }
   console.log(`[gen-redirects] 페이지 stub 생성: ${pagesWritten}/${pageRedirects.length}`);
+
+  // 3) 구 목록: /tag/<이름>/ → /category/<c>/<t>/, /page-N/ → /page/N/
+  //    대상은 모두 `/a/b/.../` 모양의 export 디렉터리라 index.html 존재로 확인한다.
+  const { redirects: tagRedirects, skipped } = legacyTagRedirects(categoryTagParams());
+  const listRedirects = [
+    ...tagRedirects,
+    ...legacyHomePageRedirects(getTotalPages(getAllPosts().length)),
+  ];
+  let listsWritten = 0;
+  for (const { source, destination } of listRedirects) {
+    if (!/^\/([a-z0-9_-]+\/)+$/.test(destination)) {
+      problems.push(`비정상 destination: ${destination}`);
+      continue;
+    }
+    const targetFile = path.join(OUT_DIR, ...destination.split("/").filter(Boolean), "index.html");
+    if (writeStub(source, targetFile, destination, "이 목록은", usedPaths, problems)) {
+      listsWritten++;
+    }
+  }
+  console.log(`[gen-redirects] 목록 stub 생성: ${listsWritten}/${listRedirects.length}`);
+  if (skipped.length) {
+    console.log(`[gen-redirects] 새 목록이 없어 건너뛴 구 태그 주소: ${skipped.join(", ")}`);
+  }
 
   if (problems.length) {
     console.error(`[gen-redirects] 실패 ${problems.length}건:`);
