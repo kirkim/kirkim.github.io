@@ -1,1 +1,3 @@
-../../../../../../assets/js_study/todoBtn/src/main.js
+import {TodoBtn} from './todoBtn.js';
+
+const todoBtn = new TodoBtn();
