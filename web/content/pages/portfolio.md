@@ -25,7 +25,7 @@ font-weight:bold">
 
 > Github : <a href="https://github.com/kirkim" target="blank">https://github.com/kirkim</a>
 
-## Education
+## Work Experience
 
 ---
 
@@ -38,6 +38,10 @@ font-weight:bold">
 > 2022 ~ 2025
 >
 > AI iOS 파트 개발자
+
+## Education
+
+---
 
 > Jan.2021 ~ May.2022
 >
