@@ -7,6 +7,8 @@
 - Jekyll 사이트는 더 이상 라이브가 아니다. Jekyll 소스는 Git 롤백 ref `rollback/jekyll`(커밋 `b1c6392`)에 남아 있으며, 이 ref는 삭제하지 않는다.
 - CI는 PR, `master` push, 수동 실행에서 빌드·검증·Pages artifact 업로드를 수행한다. 배포는 위 조건을 만족할 때만 일어난다.
 - Pages 설정 화면의 브랜치 표시(`master` /)는 과거 legacy 설정의 잔여값일 수 있으므로, 배포 소스는 **Source 항목**으로 확인한다.
+- **확인 기록 (2027-01-02)**: Codex가 GitHub API와 운영 25개 스모크로 Source=workflow, status=built, `ENABLE_PAGES_DEPLOY=true`, master `8a72343`의 최종 run `53287801622` 성공을 확인했다.
+- **master 반영 전 체크**: Source=workflow, 변수 `ENABLE_PAGES_DEPLOY=true`, 최근 master deploy 성공 run을 다시 확인한 뒤 머지한다.
 
 ## 로컬 빌드/검증
 
@@ -50,6 +52,7 @@ python3 -m http.server 5055 --directory out   # http://localhost:5055
 - **Next 운영 자산의 원본은 `web/public/assets/`다.** Next는 `public/`을 사이트 루트로 서빙하므로 `web/public/assets/img/...`는 공개 URL `/assets/img/...`가 된다. 이 경로는 공개 URL 계약이므로 옮기거나 이름을 바꾸지 않는다.
 - `web/public/assets/` 아래에는 심볼릭 링크가 없어야 한다. 과거 링크 26개(`img` 디렉터리 링크 1개, `js_study` 파일 링크 25개)는 PR #31에서 Git blob과 mode를 유지한 실제 파일로 바꿨고, 결과는 추적 파일 562개(`img` 537개, `js_study` 25개)다. CI의 `Verify public/assets source` 단계가 심볼릭 링크 재발을 막고, 정적 export의 `out/assets/img`가 비어 있지 않은지 확인한다.
 - 이 PR에서 루트 Jekyll 소스와 루트 `assets/img`, `assets/js_study`를 삭제했다. 삭제 전 내용은 롤백 ref `rollback/jekyll`(`b1c6392`)에 보존된다. Next 쪽 자산은 루트와 동기화하지 않는다.
+- 루트 `assets/js_study`의 공개 25개와 비공개 나머지 21개, `storage`, `browserconfig.xml`(공개 운영에 이미 없음)은 `rollback/jekyll`에 그대로 남아 있다.
 - **파일명 NFC/NFD**: `web/public/assets/img/swift/inheritance_protocol/`에는 같은 blob(`856fec7c…`)을 가리키는 파일명 두 개가 있다. 하나는 NFD, 하나는 NFC 형태(`스크린샷 2022-08-05 11.14.54.png`)다. 두 경로를 모두 Git에 보존하며, 한쪽을 지우면 그 이름으로 들어온 링크가 404가 된다.
   - macOS 로컬 체크아웃은 두 이름을 한 파일로 합쳐 **536개**로 보이고, Git과 Linux(CI)는 **537개**로 집계된다. 검증 기준은 Git과 CI다.
   - 정규화로 파일명을 한쪽으로 맞추지 않는다. Git에 저장된 바이트 그대로 둔다.
