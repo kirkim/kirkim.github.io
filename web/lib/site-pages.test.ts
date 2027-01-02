@@ -41,5 +41,6 @@ test("구 Jekyll 페이지 주소(/about.html)를 새 정적 경로로 연결한
   assert.deepEqual(getSitePageRedirects(), [
     { source: "/about.html", destination: "/about/" },
     { source: "/portfolio.html", destination: "/portfolio/" },
+    { source: "/search.html", destination: "/search/" },
   ]);
 });

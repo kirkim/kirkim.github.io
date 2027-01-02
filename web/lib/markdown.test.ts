@@ -27,7 +27,7 @@ test("Markdown 링크와 생 HTML <a>를 새 글 경로로 바꾼다", async () 
 });
 
 test("코드·이미지·미일치 URL은 그대로 둔다", async () => {
-  const unknown = "https://kirkim.github.io/python/2021/03/14/basic1.html";
+  const unknown = "https://kirkim.github.io/c/2099/01/01/not-a-post.html";
   const html = await renderMarkdown(
     [
       `\`https://kirkim.github.io${OLD}\``,
@@ -45,6 +45,18 @@ test("코드·이미지·미일치 URL은 그대로 둔다", async () => {
   assert.equal(html.split(`https://kirkim.github.io${OLD}`).length - 1, 2, html);
   assert.ok(html.includes(`src="https://kirkim.github.io/assets/img/a.png"`), html);
   assert.ok(html.includes(`<a href="${unknown}">unknown</a>`), html);
+});
+
+test("카테고리 변경 전 구 주소(명시 별칭)도 현재 글 경로로 바꾼다", async () => {
+  const html = await renderMarkdown(
+    [
+      "[py](https://kirkim.github.io/python/2021/03/14/basic1.html)",
+      "",
+      '<a href="https://kirkim.github.io/swift/2022/08/09/error_handling.html#x">sw</a>',
+    ].join("\n"),
+  );
+  assert.ok(html.includes('<a href="/posts/etc/languages/basic1/">py</a>'), html);
+  assert.ok(html.includes('<a href="/posts/ios/swift/error_handling/#x">sw</a>'), html);
 });
 
 // jupyz_basic1 원문 <kkr> 안의 빈 줄 하나를 지웠다(글자·태그는 그대로). CommonMark에서는 빈 줄이
