@@ -20,7 +20,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // 옛 글 iframe 데모. 루트 Jekyll 원본 심링크라 수정하지 않고 보존한다.
+    // 옛 글 iframe 데모. 기존 공개 URL·바이트 그대로 보존한 실파일이라 수정·린트하지 않는다.
     "public/assets/js_study/**",
   ]),
 ]);

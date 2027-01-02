@@ -37,6 +37,6 @@ python3 -m http.server 5055 --directory out   # http://localhost:5055
 
 ## 알려진 리스크 / 확인 필요
 
-- **이미지 심링크**: `web/public/assets/img`는 루트 `assets/img` 심링크다. `next build` 정적 export가 심링크를 **역참조해 실파일로 복사**함을 로컬에서 확인(97MB). CI(Linux)에서도 동일해야 하며, 워크플로에 `out/assets/img` 비어있지 않은지 검증 스텝을 둠. 추후 Jekyll을 완전히 제거할 때 루트 `assets/img`를 `web/public`로 실제 이동하면 심링크 의존이 사라진다.
+- **운영 자산 원본**: Next 운영 자산의 원본은 `web/public/assets/` 하위다. 이 PR에서 `web/public/assets/` 아래 심볼릭 링크 26개(`img` 디렉터리 링크 1개, `js_study` 파일 링크 25개)를 Git blob·mode를 유지한 실제 파일로 바꾼다. 루트 `assets/img`와 `assets/js_study`는 Jekyll 호환과 후속 제거를 위해 당분간 유지하며, Next 쪽 변경은 루트에 반영하지 않는다(영구 동기화 없음). Jekyll 제거 시 루트 쪽을 삭제한다. CI는 `web/public/assets`에 심볼릭 링크가 없는지 검사하고, 정적 export의 `out/assets/img`가 비어 있지 않은지 확인한다.
 - **파일명 NFC/NFD (유니코드 정규화)**: 한글/악센트 이미지 파일명 1건이 macOS에서는 NFC/NFD가 같은 경로로 합쳐져 **로컬 536개**, **Git/Linux(CI)는 537개**로 집계된다. 글 본문이 특정 정규화로 이미지를 참조할 경우 Linux/Pages에서 경로 불일치로 404가 날 수 있다. → **배포 후 해당 이미지 렌더 확인 필요.** (근본 해결: 파일명/참조를 한 정규화로 통일)
 - **구 URL 날짜**: Jekyll URL 날짜는 front matter `date(+0900)`의 **UTC 날짜** 기준(파일명 KST와 하루 차이 가능). 라이브 sitemap과 **165/165 일치** 확인됨. 표시용 `date`는 파일명(KST) 유지.
