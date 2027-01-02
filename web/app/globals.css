@@ -1,0 +1,370 @@
+@import "tailwindcss";
+
+/*
+ * ---- 디자인 토큰 (저널형 아카이브) ----
+ * 원시 값은 여기 :root 변수에만 둔다. 화면 코드는 아래 @theme가 만든 의미 기반
+ * 유틸리티(bg-background, bg-surface, text-foreground, text-muted, border-line,
+ * text-accent, bg-accent-soft)만 쓴다. 다크 모드는 OS 설정(prefers-color-scheme)을
+ * 따르므로 색을 바꿀 때는 이 블록의 두 곳만 고치면 모든 화면에 반영된다.
+ *
+ * 토큰을 따르지 않는 예외(의도적):
+ * - 코드 블록(.post-content pre, 복사 버튼, .hljs): 라이트/다크와 무관하게 항상
+ *   어두운 고정 syntax 팔레트를 쓴다. 하이라이트 색이 바탕에 맞춰 설계돼 있기 때문.
+ * - 이관한 글 본문 HTML의 인라인 style(예: <h2 style="color:...">): 원문 보존 대상이라
+ *   토큰으로 덮어쓰지 않는다. 다크 모드에서 대비가 크게 낮은 일부 색만 아래
+ *   "레거시 HTML 호환" 절에서 보정한다.
+ */
+:root {
+  color-scheme: light dark;
+
+  --background: #faf9f5; /* 따뜻한 중성 바탕 */
+  --surface: #f1f0e9; /* 사이드·패널 */
+  --foreground: #243028; /* 본문 글자 */
+  --muted: #5f695e; /* 보조 글자 (바탕 대비 4.5:1 이상) */
+  --line: #deded5; /* 구분선 */
+  --accent: #42694f; /* 그린 포인트 (링크·강조) */
+  --accent-soft: color-mix(in srgb, var(--accent) 11%, var(--surface));
+
+  /* 한글은 Geist에 글리프가 없으므로 OS 한글 폰트로 자연스럽게 넘어간다. */
+  --font-body: var(--font-geist-sans), "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", system-ui, sans-serif;
+  --font-code: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    Consolas, "D2Coding", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #191b1b;
+    --surface: #222524;
+    --foreground: #e6e9df;
+    --muted: #aab3a9;
+    --line: #353b36;
+    --accent: #a1c7a7;
+    --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+/* ---- 글 본문(dangerouslySetInnerHTML)용 타이포그래피 ----
+ * 본문은 React가 만들지 않는 정적 HTML이라 Tailwind 클래스를 붙일 수 없으므로
+ * .post-content 아래 요소 선택자로 스타일을 준다. 색은 위 토큰만 쓴다.
+ */
+.post-content {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  /* 한국어는 어절 단위로 줄바꿈하고, 끊을 곳이 없는 긴 URL·영문만 강제로 나눈다. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.post-content > :first-child {
+  margin-top: 0;
+}
+.post-content h1,
+.post-content h2,
+.post-content h3,
+.post-content h4,
+.post-content h5,
+.post-content h6 {
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  margin: 2em 0 0.7em;
+  /* 목차·해시 링크로 이동했을 때 제목이 화면 맨 위에 붙지 않게 여유를 둔다. */
+  scroll-margin-top: 1.5rem;
+}
+.post-content h2 {
+  font-size: 1.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.35em;
+}
+.post-content h3 {
+  font-size: 1.25rem;
+}
+.post-content h4 {
+  font-size: 1.1rem;
+}
+.post-content h5,
+.post-content h6 {
+  font-size: 1rem;
+}
+.post-content p {
+  margin: 1.1em 0;
+}
+.post-content a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.post-content a:hover {
+  text-decoration-thickness: 2px;
+}
+.post-content ul,
+.post-content ol {
+  margin: 1em 0;
+  padding-left: 1.6em;
+}
+.post-content ul {
+  list-style: disc;
+}
+.post-content ol {
+  list-style: decimal;
+}
+.post-content li {
+  margin: 0.35em 0;
+}
+.post-content li::marker {
+  color: var(--muted);
+}
+.post-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 1em 0;
+}
+.post-content blockquote {
+  margin: 1.2em 0;
+  padding: 0.2em 1em;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+.post-content hr {
+  margin: 2.5em 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.post-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2em 0;
+  display: block;
+  overflow-x: auto;
+  font-size: 0.9375rem;
+  /* 표 셀은 어절 유지보다 좁은 화면에서 읽히는 것이 우선 */
+  word-break: normal;
+}
+.post-content th,
+.post-content td {
+  border: 1px solid var(--line);
+  padding: 0.5em 0.75em;
+}
+.post-content th {
+  background: var(--surface);
+}
+/* 인라인 코드 */
+.post-content :not(pre) > code {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  font-size: 0.875em;
+  font-family: var(--font-code);
+}
+/* 코드 블록 */
+.post-content pre {
+  margin: 1.2em 0;
+  padding: 1em 1.2em;
+  border-radius: 8px;
+  overflow-x: auto;
+  background: #0d1117;
+  color: #c9d1d9;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.post-content pre code {
+  font-family: var(--font-code);
+}
+/* 코드는 줄바꿈하지 않고 가로 스크롤한다(본문의 keep-all·anywhere 상속 해제). */
+.post-content pre {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* ---- 코드 블록 복사 버튼 (lib/rehype-code-copy.ts가 div.code-block으로 감쌈) ---- */
+/* 바깥 여백은 감싸는 div로 옮겨 기존 코드 블록 간격을 유지한다. 버튼은 가로 스크롤과 무관하게 오른쪽 위에 고정. */
+.post-content .code-block {
+  position: relative;
+  margin: 1.2em 0;
+}
+/* 버튼 자리(0.5rem 위치 + 1.75rem 버튼 + 0.375rem 간격)를 비워 긴 첫 줄이 가려지지 않게 한다. */
+.post-content .code-block > pre {
+  margin: 0;
+  padding-top: calc(0.875rem + 1.75rem);
+}
+/* 결과 안내(role=status)는 화면에 보이지 않게 두고 보조기기에만 읽힌다. */
+.post-content .code-copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.post-content .code-copy-button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #484f58;
+  border-radius: 6px;
+  background: #21262d;
+  color: #e6edf3;
+  min-width: 24px;
+  min-height: 1.75rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.post-content .code-copy-button:hover {
+  background: #30363d;
+}
+.post-content .code-copy-button:focus-visible {
+  outline: 2px solid #58a6ff;
+  outline-offset: 2px;
+}
+.post-content .code-copy-button[data-copy-state="pending"] {
+  cursor: progress;
+}
+.post-content .code-copy-button[data-copy-state="copied"] {
+  border-color: #3fb950;
+  color: #7ee787;
+}
+.post-content .code-copy-button[data-copy-state="failed"] {
+  border-color: #f85149;
+  color: #ffa198;
+}
+/* 마우스 환경에서만 평소엔 흐리게: 블록 hover·키보드 포커스·결과 표시 중엔 또렷하게. 터치 환경은 항상 또렷하게. */
+@media (hover: hover) and (pointer: fine) {
+  .post-content .code-copy-button {
+    opacity: 0.55;
+  }
+  .post-content .code-block:hover .code-copy-button,
+  .post-content .code-copy-button:focus-visible,
+  .post-content .code-copy-button[data-copy-state] {
+    opacity: 1;
+  }
+}
+/* 터치·좁은 화면: 버튼을 44px 터치 표적으로 키우고, pre 위쪽에 버튼 자리를 비워
+   긴 첫 줄과 겹치지 않게 한다. (0.375rem 위치 + 44px 버튼 + 0.375rem 간격) */
+@media (hover: none), (max-width: 640px) {
+  .post-content .code-copy-button {
+    top: 0.375rem;
+    right: 0.375rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+  .post-content .code-block > pre {
+    padding-top: calc(0.75rem + 44px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-content .code-copy-button {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .post-content .code-copy-button {
+    border-color: ButtonText;
+  }
+}
+
+/* ---- 이관한 글의 레거시 HTML 호환 (원문은 수정하지 않는다) ----
+ * <kkr>/<kkr2>: Jekyll 테마 CSS(assets/css/hydejack.css)가 주던 "어두운 출력 상자" 외관을
+ * 본문 안에서만 복원한다. 71개 글 366곳. 안쪽 인라인 색(#ffffff, #b5ebb3f6 등)이
+ * 어두운 바탕을 전제로 하므로 이 바탕이 없으면 라이트 모드에서 글자가 사라진다.
+ */
+.post-content kkr {
+  display: block;
+  margin: 1em 0;
+  padding: 0.6em 0.8em;
+  overflow: auto;
+  font-size: 85%;
+  line-height: 1.45;
+  background-color: #1f2020;
+  border-radius: 6px;
+  color: #ffffff;
+  word-break: normal;
+}
+.post-content kkr2 {
+  display: inline;
+  padding: 0.15em 0.35em;
+  font-size: 85%;
+  line-height: 1.45;
+  background-color: #1f2020cc;
+  border-radius: 3px;
+  color: #ffffffcc;
+}
+/* 상자 바탕은 테마와 무관하게 어두우므로, 라이트 accent(2.6:1) 대신 상자 글자색을 따른다. 밑줄은 유지. */
+.post-content kkr a,
+.post-content kkr2 a {
+  color: inherit;
+}
+
+/*
+ * 다크 모드에서 원문 인라인 색 대비 보정. 라이트 모드는 원문 색 그대로 둔다.
+ * 인라인 style은 일반 선택자보다 우선하므로 !important로만 덮을 수 있다.
+ * content/posts 전수 집계(정규식)에서 다크 바탕(#191b1b) 대비가
+ * 3:1 미만이면서 자주 쓰인 색만 같은 계열의 밝은 색으로 바꾼다.
+ *   #0e435c(제목 h2~h4 930곳, 1.6:1) / #084b8a(83곳, 2.0:1) / blue(78곳, 2.0:1)
+ *   purple(11곳, 1.8:1) / navy(7곳, 1.1:1) / brown(5곳, 2.4:1)
+ * green(3.4:1)·#dd1144(3.5:1)처럼 3:1 이상인 색과 드물게 쓰인 색은 원문 그대로 둔다.
+ */
+@media (prefers-color-scheme: dark) {
+  .post-content [style*="#0e435c" i] {
+    color: #9cc9dc !important;
+  }
+  .post-content [style*="#084b8a" i],
+  .post-content [style*="color:blue" i],
+  .post-content [style*="color: blue" i],
+  .post-content [style*="color:navy" i],
+  .post-content [style*="color: navy" i] {
+    color: #8ab4f8 !important;
+  }
+  .post-content [style*="color:purple" i],
+  .post-content [style*="color: purple" i] {
+    color: #d2a8ff !important;
+  }
+  .post-content [style*="color:brown" i],
+  .post-content [style*="color: brown" i] {
+    color: #e3a48a !important;
+  }
+}
+
+/* ---- highlight.js (github-dark 축약) ---- */
+.hljs { color: #c9d1d9; background: #0d1117; }
+.hljs-comment, .hljs-quote { color: #8b949e; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-type { color: #ff7b72; }
+.hljs-string, .hljs-meta .hljs-string, .hljs-regexp { color: #a5d6ff; }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: #79c0ff; }
+.hljs-title, .hljs-section, .hljs-function .hljs-title, .hljs-name { color: #d2a8ff; }
+.hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable { color: #ffa657; }
+.hljs-built_in, .hljs-class .hljs-title, .hljs-title.class_ { color: #ffa657; }
+.hljs-meta { color: #8b949e; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
+.hljs-deletion { color: #ffdcd7; background: #67060c; }
+.hljs-addition { color: #aff5b4; background: #033a16; }

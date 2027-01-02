@@ -1,0 +1,1 @@
+../../../../../assets/js_study/todolist/app2.js
