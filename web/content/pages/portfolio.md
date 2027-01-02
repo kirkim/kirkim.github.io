@@ -15,8 +15,6 @@ font-weight:bold">
 </span>
 </center>
 
-<center>Kookmin University</center>
-
 ## Personal Data
 
 ---
@@ -27,13 +25,21 @@ font-weight:bold">
 
 > Github : <a href="https://github.com/kirkim" target="blank">https://github.com/kirkim</a>
 
-## Education
+## Anipen
 
 ---
 
-> Oct.2022 ~ 현재
->
-> Anipen AI iOS 파트 개발자
+### 2025 ~ 현재
+
+> 게임개발팀 개발자 — 챗봇 플랫폼 모바일 앱 iOS·Android 네이티브 및 Unity UI 개발
+
+### 2022 ~ 2025
+
+> AI iOS 파트 개발자
+
+## Education
+
+---
 
 > Jan.2021 ~ May.2022
 >
