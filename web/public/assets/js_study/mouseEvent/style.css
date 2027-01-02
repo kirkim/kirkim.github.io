@@ -1,1 +1,8 @@
-../../../../../assets/js_study/mouseEvent/style.css
+body {
+  background-color: blanchedalmond;
+}
+
+.hello {
+  font-size: 150%;
+  line-height: 60px;
+}

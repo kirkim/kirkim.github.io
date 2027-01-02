@@ -1,9 +1,9 @@
 name: Next.js → GitHub Pages
 
-# 현재 GitHub Pages는 legacy 모드(Deploy from branch: master = Jekyll 라이브).
-# 이 워크플로는 web/ Next 앱을 빌드하고 Pages artifact를 업로드(검증)까지 항상 수행하지만,
+# GitHub Pages는 Source = GitHub Actions로 이 워크플로가 운영 배포를 맡는다(Jekyll 레거시 빌드는 종료).
+# master push, PR, 수동 실행에서 web/ Next 앱을 빌드하고 Pages artifact 업로드(검증)까지 수행하며,
 # 실제 배포(deploy)는 master 브랜치 + 변수 ENABLE_PAGES_DEPLOY=true일 때만 수행한다.
-# 그 전까지는 라이브 Jekyll과 공존. 전환 절차는 web/doc/DEPLOY.md 참고.
+# Jekyll 롤백 기준은 rollback/jekyll 브랜치. 운영·롤백 절차는 web/doc/DEPLOY.md 참고.
 
 on:
   push:
@@ -33,6 +33,11 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --legacy-peer-deps
+      - name: Verify public/assets source (symlink 재발 방지)
+        run: |
+          if [ -n "$(find public/assets -type l)" ]; then
+            echo "public/assets 안에 symlink가 있습니다(실파일로 두어야 함):"; find public/assets -type l; exit 1
+          fi
       - run: npm run build
       - name: Verify export (실파일 이미지 / out 내 symlink 없음)
         run: |
@@ -51,7 +56,7 @@ jobs:
         with:
           path: web/out
 
-  # master 브랜치 + 변수 ENABLE_PAGES_DEPLOY=true 일 때만 실제 배포(라이브 Jekyll과 공존).
+  # master 브랜치 + 변수 ENABLE_PAGES_DEPLOY=true 일 때만 실제 배포(운영 Pages).
   deploy:
     if: ${{ vars.ENABLE_PAGES_DEPLOY == 'true' && github.ref == 'refs/heads/master' }}
     needs: build
