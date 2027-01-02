@@ -15,11 +15,7 @@ font-weight:bold">
 </span>
 </center>
 
-<center>MAJOR : AI EENGINEERING</center>
-
 <center>Kookmin University</center>
-
-<center>92, Arirang-ro, Seongbuk-gu, Seoul, Republic of Korea</center>
 
 ## Personal Data
 
@@ -37,7 +33,7 @@ font-weight:bold">
 
 > Oct.2022 ~ 현재
 >
-> Anipen AI iOS 파트 주니어 개발자
+> Anipen AI iOS 파트 개발자
 
 > Jan.2021 ~ May.2022
 >
@@ -45,8 +41,10 @@ font-weight:bold">
 
 > Feb.2018 ~ Oct.2020
 >
-> 전기관련 공부(전기기사, 전기공사기사)
+> 전기기사·전기공사기사 취득
+>
+> 컴퓨터활용능력 1급·한국사능력검정시험 1급 취득
 
 > Mar.2012 ~ Feb.2018
 >
-> 국민대학교 신소재공학과
+> 국민대학교 신소재공학부
