@@ -3,7 +3,8 @@ import { siteConfig } from "@/lib/site-config";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/app/_components/SiteHeader";
 import { SiteFooter } from "@/app/_components/SiteFooter";
-import { getCategories } from "@/lib/posts";
+import { getAllPosts, getCategories } from "@/lib/posts";
+import { buildCategoryMenu } from "@/lib/taxonomy";
 import { GoogleIntegrations } from "@/app/_components/GoogleIntegrations";
 import { googleIntegrations } from "@/lib/google-integrations";
 import { ServiceWorkerRegister } from "@/app/_components/ServiceWorkerRegister";
@@ -40,7 +41,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const categories = getCategories();
+  const categories = buildCategoryMenu(getAllPosts(), getCategories());
   return (
     <html
       lang={siteConfig.lang}

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildCategoryMenu,
   buildCategoryTags,
   categoryTagCanonicalPath,
   categoryTagHref,
@@ -57,5 +58,33 @@ test("태그 목록 주소: 카테고리 아래, canonical은 자기 자신(끝 
   assert.equal(
     categoryTagCanonicalPath("42seoul", "cub3d", 2),
     "/category/42seoul/cub3d/page/2/",
+  );
+});
+
+test("buildCategoryMenu: 카테고리 순서 유지, 표시명·전체 주소·하위 태그 주소", () => {
+  const posts = [
+    { category: "ios", tags: ["ios"] },
+    { category: "ios", tags: ["swift"] },
+    { category: "ios", tags: ["swift"] },
+    { category: "new-cat", tags: [] },
+  ];
+  assert.deepEqual(
+    buildCategoryMenu(posts, [
+      { name: "ios", count: 3 },
+      { name: "new-cat", count: 1 },
+    ]),
+    [
+      {
+        slug: "ios",
+        title: "iOS",
+        count: 3,
+        href: "/category/ios",
+        tags: [
+          { slug: "swift", title: "Swift", count: 2, href: "/category/ios/swift" },
+          { slug: "ios", title: "iOS", count: 1, href: "/category/ios/ios" },
+        ],
+      },
+      { slug: "new-cat", title: "new-cat", count: 1, href: "/category/new-cat", tags: [] },
+    ],
   );
 });

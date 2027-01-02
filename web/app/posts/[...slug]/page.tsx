@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getAllPosts, getPostBySlug, getPostBody } from "@/lib/posts";
 import { renderMarkdownWithToc } from "@/lib/markdown";
 import { categoryPageHref } from "@/lib/category-href";
+import { categoryTitle } from "@/lib/taxonomy";
 import { PostToc } from "./post-toc";
 import { PostNeighborNav } from "./post-neighbor-nav";
 import { getPostNeighbors } from "@/lib/post-neighbors";
@@ -66,7 +67,7 @@ export default async function PostPage({
               href={categoryPageHref(post.category)}
               className="font-semibold text-accent hover:underline"
             >
-              {post.category}
+              {categoryTitle(post.category)}
             </Link>
             <span aria-hidden="true" className="text-muted">
               ·

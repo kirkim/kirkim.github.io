@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { categoryTitle } from "@/lib/taxonomy";
 import { useSearchParams } from "next/navigation";
 import { Suspense, use, useDeferredValue, useState, type ReactNode } from "react";
 import {
@@ -209,7 +210,7 @@ function Results({
               <Link href={entry.href} className="group block py-4 sm:py-5">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted">
                   <span className="font-semibold text-accent">
-                    <Highlight text={entry.category} tokens={tokens} />
+                    <Highlight text={categoryTitle(entry.category)} tokens={tokens} />
                   </span>
                   <time dateTime={entry.date} className="tabular-nums">
                     {entry.date}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Post } from "@/lib/posts";
+import { categoryTitle } from "@/lib/taxonomy";
 
 /** 글 목록(카테고리 · 날짜 · 제목 · 부제). 홈과 페이지네이션 페이지가 공유한다. */
 export function PostList({ posts }: { posts: Post[] }) {
@@ -12,7 +13,7 @@ export function PostList({ posts }: { posts: Post[] }) {
             className="group block py-4 sm:py-5"
           >
             <div className="flex items-center gap-2.5 text-xs text-muted">
-              <span className="font-semibold text-accent">{post.category}</span>
+              <span className="font-semibold text-accent">{categoryTitle(post.category)}</span>
               <time dateTime={post.date} className="tabular-nums">
                 {post.date}
               </time>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { categoryFromHomePath, homeCategoryHref } from "@/lib/category-href";
+import { categoryTitle } from "@/lib/taxonomy";
 
 /**
  * 홈 목록의 카테고리 탐색(지식 아카이브 영역). 홈 레이아웃(`app/(home)/layout.tsx`)에 있어
@@ -25,7 +26,7 @@ function useNavItems({ categories, totalPosts }: CategoryNavProps) {
     { key: null, label: "모든 글", href: "/", count: totalPosts },
     ...categories.map((c) => ({
       key: c.name,
-      label: c.name,
+      label: categoryTitle(c.name),
       href: homeCategoryHref(c.name),
       count: c.count,
     })),
