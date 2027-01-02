@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getAllPosts, getPostBySlug, getPostBody } from "@/lib/posts";
 import { renderMarkdownWithToc } from "@/lib/markdown";
+import { markdownReadingMinutes } from "@/lib/reading-time";
 import { categoryPageHref } from "@/lib/category-href";
 import { categoryTitle } from "@/lib/taxonomy";
 import { PostToc } from "./post-toc";
@@ -39,7 +40,9 @@ export default async function PostPage({
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
-  const { html, toc } = await renderMarkdownWithToc(getPostBody(post));
+  const body = getPostBody(post);
+  const { html, toc } = await renderMarkdownWithToc(body);
+  const readingMinutes = markdownReadingMinutes(body);
   const hasToc = toc.length > 0;
   const neighbors = getPostNeighbors(getAllPosts(), post.slugPath);
 
@@ -75,6 +78,14 @@ export default async function PostPage({
             <time dateTime={post.date} className="text-muted tabular-nums">
               {post.date}
             </time>
+            {readingMinutes ? (
+              <>
+                <span aria-hidden="true" className="text-muted">
+                  ·
+                </span>
+                <span className="text-muted tabular-nums">{readingMinutes}분 읽기</span>
+              </>
+            ) : null}
           </div>
           <h1 className="mt-3 text-[1.875rem] leading-[1.25] font-bold tracking-tight break-keep [overflow-wrap:anywhere] sm:text-[2.25rem]">
             {post.title}
