@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   turbopack: {
-    // 부모 폴더(Jekyll)의 package-lock.json 때문에 루트가 잘못 잡히는 것 방지
+    // 앱 루트를 web/로 고정한다. 상위 폴더(저장소·워크트리 바깥)에 lockfile이 있어도 루트가 바뀌지 않게 한다
     root: import.meta.dirname,
     rules: {
       "*.css": {
